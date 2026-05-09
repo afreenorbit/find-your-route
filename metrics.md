@@ -61,3 +61,39 @@ Response
 
 Backend retrieval optimization reduced prompt complexity,
 but multimodal vision inference remained the dominant bottleneck.
+
+
+Request
+ ↓
+FastAPI
+ ↓
+Backend Route Retrieval
+ ↓
+Cache Check
+ ↓
+(if miss)
+Gemma Text Reasoning
+ ↓
+Store Response
+ ↓
+Response
+
+(if hit)
+ ↓
+Return Cached Response
+
+| Metric              | Cache Miss                  | Cache Hit |
+| ------------------- | --------------------------- | --------- |
+| Total API Latency   | ~37.3s                      | ~0.0s     |
+| Retrieval Time      | ~0s                         | ~0s       |
+| LLM Init            | reused global instance      | skipped   |
+| Text-only Inference | ~37.3s                      | skipped   |
+| Route Retrieval     | deterministic Python lookup | cached    |
+| OCR                 | none                        | none      |
+| Cache               | in-memory Python dictionary | hit       |
+| Async Inference     | none                        | none      |
+| Concurrency         | none                        | none      |
+
+Removing multimodal image inference significantly reduced latency,
+while response caching eliminated repeated LLM inference cost
+for identical route queries

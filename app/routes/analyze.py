@@ -1,63 +1,22 @@
-from fastapi import APIRouter, UploadFile, File, Form
+from fastapi import APIRouter
 
-from app.services.ollama_service import analyze_image_with_gemma
-
-from app.utils.timer import Timer
+from app.services.ollama_service import analyze_route
 
 router = APIRouter()
 
 
-@router.post("/analyze")
-async def analyze_route(
+@router.get("/route")
 
-    file: UploadFile = File(...),
+async def route_analysis(
 
-    source: str = Form(...),
+    source: str,
 
-    destination: str = Form(...)
+    destination: str
 ):
 
-    total_timer = Timer()
-
-    # ----------------------------
-    # Read image
-    # ----------------------------
-
-    read_timer = Timer()
-
-    image_data = await file.read()
-
-    read_time = read_timer.elapsed()
-
-    # ----------------------------
-    # Run pipeline
-    # ----------------------------
-
-    gemma_timer = Timer()
-
-    result = analyze_image_with_gemma(
-        image_data,
+    result = analyze_route(
         source,
         destination
     )
 
-    gemma_time = gemma_timer.elapsed()
-
-    total_time = total_timer.elapsed()
-
-    return {
-
-        "filename": file.filename,
-
-        "source": source,
-
-        "destination": destination,
-
-        "timings": {
-            "image_read_time": read_time,
-            "gemma_time": gemma_time,
-            "total_time": total_time
-        },
-
-        "gemma_response": result
-    }
+    return result
