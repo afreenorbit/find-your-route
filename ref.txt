@@ -1,1 +1,2 @@
 1. https://docs.langchain.com/oss/python/integrations/llms/ollama
+2. https://www.datacamp.com/tutorial/python-redis-beginner-guide

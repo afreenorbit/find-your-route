@@ -6,3 +6,5 @@ langchain-ollama
 sentence-transformers
 faiss-cpu
 chromadb
+redis
+python-dotenv

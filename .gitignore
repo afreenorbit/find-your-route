@@ -61,7 +61,6 @@ Desktop.ini
 
 # dotenv
 .env
-.env.*
 
 # SQLite
 *.sqlite3

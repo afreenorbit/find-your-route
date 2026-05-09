@@ -1,8 +1,8 @@
 import json
 import os
-
+from dotenv import load_dotenv
+import redis
 from langchain_ollama import OllamaLLM
-
 from app.utils.timer import Timer
 
 DATA_PATH = os.path.normpath(
@@ -14,8 +14,32 @@ with open(DATA_PATH, "r", encoding="utf-8") as fh:
 
 LLM = OllamaLLM(model="gemma4:e2b")
 
+load_dotenv()
 
-CACHE = {}
+REDIS_HOST = os.getenv("REDIS_HOST")
+REDIS_PORT = int(os.getenv("REDIS_PORT"))
+REDIS_PASSWORD = os.getenv("REDIS_PASSWORD")
+
+_redis_client = redis.Redis(host=REDIS_HOST, port=REDIS_PORT, password=REDIS_PASSWORD, decode_responses=True)
+
+def _redis_get(key: str):
+    try:
+        val = _redis_client.get(key)
+        return json.loads(val) if val is not None else None
+    except Exception:
+        return None
+
+def _redis_set(key: str, value: dict):
+    try:
+        _redis_client.set(key, json.dumps(value))
+    except Exception:
+        pass
+
+def _redis_size():
+    try:
+        return int(_redis_client.dbsize())
+    except Exception:
+        return 0
 
 def normalize_station_name(name: str):
 
@@ -69,21 +93,17 @@ def analyze_route(source: str, destination: str):
 
     cache_key = f"{normalized_source}:{normalized_destination}"
 
-    # CACHE HIT
-    if cache_key in CACHE:
-
+    # CACHE HIT (Redis)
+    cached_data = _redis_get(cache_key)
+    if cached_data is not None:
         total_time = total_timer.elapsed()
-
-        cached_data = CACHE[cache_key]
-
         return {
-
             "cache_hit": True,
-            "response": cached_data["response"],
-            "route_info": cached_data["route_info"],
+            "response": cached_data.get("response"),
+            "route_info": cached_data.get("route_info"),
             "metrics": {
                 "cache_hit": True,
-                "cache_size": len(CACHE),
+                "cache_size": _redis_size(),
                 "total_duration_sec": round(total_time, 3)
             }
         }
@@ -117,11 +137,11 @@ def analyze_route(source: str, destination: str):
 
     inference_time = inference_timer.elapsed()
 
-    # Store in cache
-    CACHE[cache_key] = {
+    # Store in Redis cache
+    _redis_set(cache_key, {
         "response": response,
         "route_info": route_info
-    }
+    })
 
     total_time = total_timer.elapsed()
     
@@ -131,7 +151,7 @@ def analyze_route(source: str, destination: str):
         "route_info": route_info,
         "metrics": {
             "cache_hit": False,
-            "cache_size": len(CACHE),
+            "cache_size": _redis_size(),
             "retrieval_time_sec": round(retrieval_time, 3),
             "inference_time_sec": round(inference_time, 3),
             "total_duration_sec": round(total_time, 3)

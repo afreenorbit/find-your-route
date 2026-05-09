@@ -6,7 +6,7 @@
 | Prompt Tokens       | 17         | 17         |
 | Generated Tokens    | 189        | 138        |
 
-
+--- 
 v1 : Baseline Multimodal Inference Pipeline
 Request
  ↓
@@ -29,6 +29,7 @@ Response
 | Async Inference      | none                  |
 | Concurrency          | none                  |
 
+---
 
 v2 : Lightweight RAG + Backend Route Retrieval
 
@@ -62,6 +63,9 @@ Response
 Backend retrieval optimization reduced prompt complexity,
 but multimodal vision inference remained the dominant bottleneck.
 
+---
+
+v3 : Text-only Route Reasoning + In-Memory Cache
 
 Request
  ↓
@@ -90,10 +94,45 @@ Return Cached Response
 | Text-only Inference | ~37.3s                      | skipped   |
 | Route Retrieval     | deterministic Python lookup | cached    |
 | OCR                 | none                        | none      |
-| Cache               | in-memory Python dictionary | hit       |
+| Cache               | in-memory Python dictionary | local hit |
 | Async Inference     | none                        | none      |
 | Concurrency         | none                        | none      |
 
 Removing multimodal image inference significantly reduced latency,
 while response caching eliminated repeated LLM inference cost
 for identical route queries
+
+--- 
+
+v3 update : Text-only Route Reasoning + Redis Cache
+
+Request
+↓
+FastAPI
+↓
+Backend Route Retrieval
+↓
+Redis Cache Check
+↓
+(if miss)
+Gemma Text Reasoning
+↓
+Store Response in Redis
+↓
+Response
+
+(if hit)
+↓
+Return Cached Response
+
+| Metric              | Cache Miss                  | Cache Hit      |
+| ------------------- | --------------------------- | -------------- |
+| Total API Latency   | ~57.3s                      | ~0.24s         |
+| Retrieval Time      | ~0s                         | cached         |
+| LLM Init            | reused global instance      | skipped        |
+| Text-only Inference | ~55.6s                      | skipped        |
+| Route Retrieval     | deterministic Python lookup | cached         |
+| OCR                 | none                        | none           |
+| Cache Backend       | Redis                       | persistent hit |
+| Async Inference     | none                        | none           |
+| Concurrency         | none                        | none           |
