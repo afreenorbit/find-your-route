@@ -8,3 +8,6 @@ faiss-cpu
 chromadb
 redis
 python-dotenv
+easyocr 
+pillow 
+python-multipart

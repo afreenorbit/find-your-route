@@ -136,3 +136,49 @@ Return Cached Response
 | Cache Backend       | Redis                       | persistent hit |
 | Async Inference     | none                        | none           |
 | Concurrency         | none                        | none           |
+
+
+---
+
+v3 update : OCR + Semantic Redis Cache + OpenRouter Gemma Reasoning
+
+Request
+↓
+FastAPI
+↓
+Image Upload
+↓
+EasyOCR Text Extraction
+↓
+Source/Destination Extraction
+↓
+Backend Route Retrieval
+↓
+Redis Semantic Cache Check
+↓
+(if miss)
+OpenRouter Gemma 4 Reasoning
+↓
+Store Response in Redis
+↓
+Response
+
+(if hit)
+↓
+Skip LLM Inference
+↓
+Return Cached Response
+
+| Metric                | Cache Miss                    | Cache Hit      |
+| --------------------- | ----------------------------- | -------------- |
+| Total API Latency     | ~11.5s                        | ~1.8s          |
+| OCR Time              | ~1.64s                        | ~1.5s          |
+| Retrieval Time        | ~0s                           | cached         |
+| LLM Inference         | ~8.0s                         | skipped        |
+| Route Computation     | deterministic Python lookup   | reused from cache |
+| OCR Engine            | EasyOCR                       | EasyOCR        |
+| Multimodal Input      | metro ticket image            | metro ticket image |
+| Cache Backend         | Redis semantic route cache    | persistent hit |
+| Cache Key             | source:destination            | source:destination |
+
+Separating OCR from multimodal Gemma inference dramatically reduced latency, while semantic Redis caching eliminated repeated OpenRouter inference costs for identical route queries extracted from uploaded metro ticket images.

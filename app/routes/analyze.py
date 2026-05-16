@@ -1,22 +1,25 @@
-from fastapi import APIRouter
-
-from app.services.ollama_service import analyze_route
+import os
+from fastapi import APIRouter, UploadFile, File
+from app.services.openrouter_service import analyze_ticket_image
 
 router = APIRouter()
 
+UPLOAD_DIR = "uploads"
 
-@router.get("/route")
+os.makedirs(UPLOAD_DIR, exist_ok=True)
 
-async def route_analysis(
+@router.post("/route/image")
 
-    source: str,
-
-    destination: str
+async def route_analysis_image(
+    file: UploadFile = File(...)
 ):
 
-    result = analyze_route(
-        source,
-        destination
-    )
+    file_path = os.path.join(UPLOAD_DIR, file.filename)
+
+    with open(file_path, "wb") as f:
+        content = await file.read()
+        f.write(content)
+
+    result = analyze_ticket_image(file_path)
 
     return result
