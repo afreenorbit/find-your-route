@@ -64,32 +64,25 @@ _redis_client = redis.Redis(
 
 OCR_READER = easyocr.Reader(['en'])
 
-
 try:
-
-    # LOCAL_LLM = OllamaLLM(
-    #     model=OLLAMA_MODEL
-    # )
-
     LOCAL_LLM = OllamaLLM(
-        model=OLLAMA_MODEL,
-        base_url="http://host.docker.internal:11434"
+        model=OLLAMA_MODEL
     )
 
-except Exception:
+    #when docker
+    # LOCAL_LLM = OllamaLLM(
+    #     model=OLLAMA_MODEL,
+    #     base_url="http://host.docker.internal:11434"
+    # )
 
+except Exception:
     LOCAL_LLM = None
 
 
-
 def _redis_get(key: str):
-
     try:
-
         val = _redis_client.get(key)
-
         return json.loads(val) if val is not None else None
-
     except Exception as e:
         print("REDIS GET ERROR:", e)
         return None
@@ -134,7 +127,10 @@ def normalize_station_name(name: str):
         "mahatma gandhi road",
 
         "kr puram":
-        "krishnarajapura (k.r. pura)"
+        "krishnarajapura (k.r. pura)",
+
+        "hosahalli":
+        "sri balagangadharanatha swamiji station, hosahalli"
     }
 
     return aliases.get(name, name)
@@ -154,26 +150,47 @@ def extract_text_from_image(image_path: str):
 
 
 def extract_source_destination(text: str):
+    lines = [line.strip() for line in text.split('\n') if line.strip()]
+    source = None
+    destination = None
+    
+    for i, line in enumerate(lines):
+        if re.match(r"^(?:source\s*station|source|from)$", line, re.IGNORECASE):
+            if i + 1 < len(lines):
+                if not re.match(r"^(?:destination\s*station|destination|dest|to)$", lines[i+1], re.IGNORECASE):
+                    source = lines[i+1].strip()
+        elif re.match(r"^(?:destination\s*station|destination|dest|to)$", line, re.IGNORECASE):
+            if i + 1 < len(lines):
+                if not re.match(r"^(?:source\s*station|source|from)$", lines[i+1], re.IGNORECASE):
+                    destination = lines[i+1].strip()
+                    
+    source_same_line = re.search(r"(?:source\s*station|source|from)\s*[:\-=]?\s*(.+)", text, re.IGNORECASE)
+    destination_same_line = re.search(r"(?:destination\s*station|destination|dest|to)\s*[:\-=]?\s*(.+)", text, re.IGNORECASE)
+    
+    if not source and source_same_line:
+        cand = source_same_line.group(1).strip()
+        if cand and not re.match(r"^(?:station|:)$", cand, re.IGNORECASE):
+            source = cand
+            
+    if not destination and destination_same_line:
+        cand = destination_same_line.group(1).strip()
+        if cand and not re.match(r"^(?:station|:)$", cand, re.IGNORECASE):
+            destination = cand
+            
+    if not source:
+        m = re.search(r"(?:source\s*station|source|from)\s*[\n\r]+\s*([^\n\r]+)", text, re.IGNORECASE)
+        if m:
+            source = m.group(1).strip()
+            
+    if not destination:
+        m = re.search(r"(?:destination\s*station|destination|dest|to)\s*[\n\r]+\s*([^\n\r]+)", text, re.IGNORECASE)
+        if m:
+            destination = m.group(1).strip()
 
-    source_match = re.search(
-        r"source:\s*(.+)",
-        text,
-        re.IGNORECASE
-    )
-
-    destination_match = re.search(
-        r"destination:\s*(.+)",
-        text,
-        re.IGNORECASE
-    )
-
-    if not source_match or not destination_match:
-
-        return None, None
-
-    source = source_match.group(1).strip()
-
-    destination = destination_match.group(1).strip()
+    if source:
+        source = re.sub(r"^[:\-\s=]+|[:\-\s=]+$", "", source).strip()
+    if destination:
+        destination = re.sub(r"^[:\-\s=]+|[:\-\s=]+$", "", destination).strip()
 
     return source, destination
 
