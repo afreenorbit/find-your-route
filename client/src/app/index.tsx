@@ -1587,8 +1587,14 @@ export default function RoutePlannerDashboard() {
 
                           <View style={styles.lightMetricItem}>
                             <Cpu color="#0D9488" size={14} />
-                            <Text style={styles.lightMetricLabel}>AI latency duration</Text>
-                            <Text style={styles.lightMetricValue}>{metrics.inference_time_sec ?? '0.05'}s</Text>
+                            <Text style={styles.lightMetricLabel}>Guidance time</Text>
+                            <Text style={styles.lightMetricValue}>
+                              {metrics.guidance_time_sec != null
+                                ? `${metrics.guidance_time_sec}s`
+                                : metrics.inference_time_sec != null
+                                  ? `${metrics.inference_time_sec}s`
+                                  : 'N/A'}
+                            </Text>
                           </View>
 
                           <View style={styles.lightMetricItem}>
@@ -1599,10 +1605,10 @@ export default function RoutePlannerDashboard() {
 
                           <View style={styles.lightMetricItem}>
                             <Database color="#0D9488" size={14} />
-                            <Text style={styles.lightMetricLabel}>Global cache status</Text>
+                            <Text style={styles.lightMetricLabel}>Cache status</Text>
                             <View style={[styles.lightStatusPill, { backgroundColor: cacheHit ? '#CCFBF1' : 'rgba(245, 158, 11, 0.1)' }]}>
                               <Text style={[styles.lightStatusPillText, { color: cacheHit ? '#0D9488' : '#F59E0B' }]}>
-                                {cacheHit ? 'CACHE HIT' : 'CACHE MISS'}
+                                {metrics.cache_status === 'coalesced' ? 'SHARED RESULT' : cacheHit ? 'CACHE HIT' : 'CACHE MISS'}
                               </Text>
                             </View>
                           </View>
@@ -1610,12 +1616,14 @@ export default function RoutePlannerDashboard() {
 
                         <View style={styles.lightMetricsMeta}>
                           <Text style={styles.lightMetaLabel}>
-                            AI provider: <Text style={styles.lightMetaValue}>{provider.toUpperCase()}</Text>
+                            Guidance provider: <Text style={styles.lightMetaValue}>{provider.toUpperCase()}</Text>
                           </Text>
                           {fallbackUsed && (
                             <View style={styles.lightFallbackBadge}>
                               <AlertCircle color="#F59E0B" size={10} />
-                              <Text style={styles.lightFallbackBadgeText}>Local fallback active</Text>
+                              <Text style={styles.lightFallbackBadgeText}>
+                                {provider === 'deterministic' ? 'Basic route guidance' : 'Local model fallback'}
+                              </Text>
                             </View>
                           )}
                         </View>

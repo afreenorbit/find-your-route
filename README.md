@@ -12,25 +12,36 @@
 * Extract and normalize station details with OCR preprocessing.
 * Generate route guidance with **Gemma 4**.
 * Compare carbon impact and travel cost against other transport options.
-* Use local Ollama fallback when online API access is unavailable.
+* Fall back to local Ollama or directions generated from the station data.
+
+The [reproducible backend benchmark](benchmarks/README.md) compares the original
+pipeline, the updated pipeline, and the updated pipeline with request
+coalescing disabled. It covers Redis cache behavior, concurrency, provider
+outages, and a separate real-OCR run.
 
 
 ```mermaid
 graph TD
     A[Physical Ticket Upload] -->|react-native-image-picker| B[OCR Extraction Pipeline]
     B -->|FastAPI Preprocessing| C[Station Extractor / Normalization]
-    C -->|Check Redis Cache| D{Cache Hit?}
-    D -->|Yes: sub-second| E[Render UI Response]
-    D -->|No: Cache Miss| F[Gemma 4 31B Dense Primary]
+    C --> J[Calculate route from station data]
+    J --> D{Redis cache hit?}
+    D -->|Yes| E[Render UI response]
+    D -->|No| I[Share simultaneous requests for this route]
+    I --> F[OpenRouter guidance]
     F -->|API Congestion/Failure| G[Gemma 4 e2b Local Fallback]
     F -->|Generate Route Markdown| H[Store in Redis Cache]
-    G -->|Generate Route Markdown| H
+    G -->|Model succeeds| H
+    G -->|Local model unavailable| K[Basic directions from route data]
+    K --> E
     H --> E
 ```
 
 **Quick Start**
 
-* Prerequisites: Docker, Docker Compose, and either an OpenRouter API key or a local Ollama `gemma4`.
+* Install Docker and Docker Compose. Model-generated guidance uses optional
+  OpenRouter credentials or a reachable local Ollama instance. The backend can
+  serve basic directions without either provider.
 * Create a `.env` file in the root directory:
 
 ```
@@ -38,6 +49,9 @@ REDIS_HOST=redis
 REDIS_PORT=6379
 OPENROUTER_API_KEY=your_key_here
 OPENROUTER_MODEL=google/gemma-4-31b-it:free
+OLLAMA_BASE_URL=http://host.docker.internal:11434
+OLLAMA_MODEL=gemma4:e2b
+ROUTE_CACHE_TTL_SECONDS=3600
 ```
 
 * Start the backend with FastAPI and Redis:

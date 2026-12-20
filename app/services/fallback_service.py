@@ -1,117 +1,50 @@
+"""OCR, deterministic routing, and optional provider-generated guidance."""
+
+import hashlib
 import json
+import logging
 import os
 import re
+from functools import lru_cache
+from pathlib import Path
+from threading import Lock
+from time import perf_counter
+
 import requests
 from dotenv import load_dotenv
-import redis
-import easyocr
-
-from langchain_ollama import OllamaLLM
-
-from app.utils.timer import Timer
-
 
 load_dotenv()
 
+from app.services.route_cache import SingleFlight, get_cached, store_cached
 
-DATA_PATH = os.path.normpath(
-    os.path.join(
-        os.path.dirname(__file__),
-        "..",
-        "data.json"
-    )
-)
-
-with open(DATA_PATH, "r", encoding="utf-8") as fh:
-    METRO_DATA = json.load(fh)
-
-
+logger = logging.getLogger(__name__)
+DATA_PATH = Path(__file__).resolve().parents[1] / "data.json"
+DATA_BYTES = DATA_PATH.read_bytes()
+METRO_DATA = json.loads(DATA_BYTES)
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
-
-OPENROUTER_MODEL = os.getenv(
-    "OPENROUTER_MODEL",
-    "google/gemma-4-31b-it:free"
-)
-
-REDIS_HOST = os.getenv(
-    "REDIS_HOST",
-    "redis"
-)
-
-REDIS_PORT = int(
-    os.getenv(
-        "REDIS_PORT",
-        6379
-    )
-)
-
-REDIS_PASSWORD = os.getenv(
-    "REDIS_PASSWORD"
-)
-
-OLLAMA_MODEL = os.getenv(
-    "OLLAMA_MODEL",
-    "gemma4:e2b"
-)
+OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "google/gemma-4-31b-it:free")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "gemma4:e2b")
+OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
+OPENROUTER_READ_TIMEOUT = float(os.getenv("OPENROUTER_READ_TIMEOUT_SECONDS", "12"))
+OLLAMA_READ_TIMEOUT = float(os.getenv("OLLAMA_READ_TIMEOUT_SECONDS", "15"))
+GUIDANCE_VERSION = "v2"
 
 
-_redis_client = redis.Redis(
-    host=REDIS_HOST,
-    port=REDIS_PORT,
-    password=REDIS_PASSWORD,
-    decode_responses=True
-)
-
-OCR_READER = easyocr.Reader(['en'])
-
-try:
-    LOCAL_LLM = OllamaLLM(
-        model=OLLAMA_MODEL
-    )
-
-    #when docker
-    # LOCAL_LLM = OllamaLLM(
-    #     model=OLLAMA_MODEL,
-    #     base_url="http://host.docker.internal:11434"
-    # )
-
-except Exception:
-    LOCAL_LLM = None
+def cache_version(data_bytes: bytes) -> str:
+    configuration = json.dumps([GUIDANCE_VERSION, OPENROUTER_MODEL, OLLAMA_MODEL]).encode()
+    return hashlib.sha256(data_bytes + configuration).hexdigest()[:20]
 
 
-def _redis_get(key: str):
-    try:
-        val = _redis_client.get(key)
-        return json.loads(val) if val is not None else None
-    except Exception as e:
-        print("REDIS GET ERROR:", e)
-        return None
+CACHE_VERSION = cache_version(DATA_BYTES)
+FLIGHTS = SingleFlight()
+OCR_LOCK = Lock()
 
 
-def _redis_set(key: str, value: dict):
+@lru_cache(maxsize=1)
+def ocr_reader():
+    import easyocr
 
-    try:
-
-        _redis_client.set(
-            key,
-            json.dumps(value)
-        )
-
-    except Exception as e:
-        print("REDIS SET ERROR:", e)
-
-
-def _redis_size():
-
-    try:
-
-        return int(
-            _redis_client.dbsize()
-        )
-
-    except Exception as e:
-        print("REDIS SIZE ERROR:", e)
-        return 0
+    return easyocr.Reader(["en"], verbose=False)
 
 
 def normalize_station_name(name: str):
@@ -139,10 +72,8 @@ def normalize_station_name(name: str):
 
 def extract_text_from_image(image_path: str):
 
-    result = OCR_READER.readtext(
-        image_path,
-        detail=0
-    )
+    with OCR_LOCK:
+        result = ocr_reader().readtext(image_path, detail=0)
 
     extracted_text = "\n".join(result)
 
@@ -218,21 +149,18 @@ def find_route(source: str, destination: str):
 
             dest_idx = stations_lower.index(destination)
 
-            return {
 
+            path = stations[min(source_idx, dest_idx):max(source_idx, dest_idx) + 1]
+            if source_idx > dest_idx:
+                path.reverse()
+            return {
                 "line": line["line_name"],
 
                 "stops": abs(
                     dest_idx - source_idx
                 ),
 
-                "stations_between":
-
-                stations[
-                    min(source_idx, dest_idx):
-
-                    max(source_idx, dest_idx) + 1
-                ]
+                "stations_between": path,
             }
 
     return None
@@ -268,300 +196,124 @@ def build_prompt(
     """
 
 
-def generate_openrouter_response(prompt: str):
 
+
+def generate_openrouter_response(prompt: str) -> str | None:
+    if not OPENROUTER_API_KEY:
+        return None
     try:
-
         response = requests.post(
-
-            url="https://openrouter.ai/api/v1/chat/completions",
-
-            headers={
-
-                "Authorization":
-                f"Bearer {OPENROUTER_API_KEY}",
-
-                "Content-Type":
-                "application/json",
-            },
-
-            data=json.dumps({
-
-                "model": OPENROUTER_MODEL,
-
-                "messages": [
-                    {
-                        "role": "user",
-                        "content": prompt
-                    }
-                ]
-
-            }),
-
-            timeout=40
+            "https://openrouter.ai/api/v1/chat/completions",
+            headers={"Authorization": f"Bearer {OPENROUTER_API_KEY}"},
+            json={"model": OPENROUTER_MODEL, "messages": [{"role": "user", "content": prompt}]},
+            timeout=(2, OPENROUTER_READ_TIMEOUT),
         )
-
-        if response.status_code != 200:
-
-            return {
-
-                "success": False,
-
-                "provider": "openrouter",
-
-                "status_code":
-                response.status_code,
-
-                "details":
-                response.text
-            }
-
-        data = response.json()
-
-        message = data["choices"][0]["message"]
-
-        return {
-
-            "success": True,
-
-            "provider": "openrouter",
-
-            "response":
-            message.get("content", "")
-        }
-
-    except Exception as e:
-
-        return {
-
-            "success": False,
-
-            "provider": "openrouter",
-
-            "details": str(e)
-        }
+        response.raise_for_status()
+        content = response.json()["choices"][0]["message"].get("content")
+        if isinstance(content, str) and content.strip():
+            return content
+    except (requests.RequestException, ValueError, KeyError, IndexError, TypeError, AttributeError) as error:
+        logger.info("route_provider_failed provider=openrouter kind=%s", type(error).__name__)
+    return None
 
 
-def generate_local_response(prompt: str):
-
-    if LOCAL_LLM is None:
-
-        return {
-
-            "success": False,
-
-            "provider": "ollama",
-
-            "details":
-            "Local Ollama model unavailable."
-        }
-
+def generate_local_response(prompt: str) -> str | None:
     try:
-
-        response = LOCAL_LLM.invoke(prompt)
-
-        return {
-
-            "success": True,
-
-            "provider": "ollama",
-
-            "response": response
-        }
-
-    except Exception as e:
-
-        return {
-
-            "success": False,
-
-            "provider": "ollama",
-
-            "details": str(e)
-        }
+        response = requests.post(
+            f"{OLLAMA_BASE_URL}/api/generate",
+            json={"model": OLLAMA_MODEL, "prompt": prompt, "stream": False},
+            timeout=(2, OLLAMA_READ_TIMEOUT),
+        )
+        response.raise_for_status()
+        content = response.json()["response"]
+        if isinstance(content, str) and content.strip():
+            return content
+    except (requests.RequestException, ValueError, KeyError, TypeError) as error:
+        logger.info("route_provider_failed provider=ollama kind=%s", type(error).__name__)
+    return None
 
 
-def analyze_ticket_image(image_path: str):
+def guidance_cache_key(source: str, destination: str) -> str:
+    pair = json.dumps([source, destination], ensure_ascii=False)
+    return f"route-guidance:{CACHE_VERSION}:{pair}"
 
-    total_timer = Timer()
 
-    # OCR
-    ocr_timer = Timer()
+def generate_guidance(source: str, destination: str, route: dict, key: str) -> tuple[dict, str]:
+    # A previous leader may have written the cache between the caller's miss
+    # and this thread becoming the new leader.
+    cached = get_cached(key)
+    if cached is not None:
+        return cached, "hit"
 
-    extracted_text = extract_text_from_image(
-        image_path
-    )
-
-    ocr_time = ocr_timer.elapsed()
-
-    # SOURCE + DESTINATION
-    source, destination = extract_source_destination(
-        extracted_text
-    )
-
-    if not source or not destination:
-
-        return {
-
-            "error":
-            "Could not detect source/destination.",
-
-            "ocr_text":
-            extracted_text
-        }
-
-    normalized_source = normalize_station_name(
-        source
-    )
-
-    normalized_destination = normalize_station_name(
-        destination
-    )
-
-    cache_key = (
-        f"{normalized_source}:{normalized_destination}"
-    )
-
-    # CACHE HIT
-    cached_data = _redis_get(cache_key)
-
-    if cached_data is not None:
-
-        total_time = total_timer.elapsed()
-
-        return {
-
-            "cache_hit": True,
-
-            "ocr_text":
-            extracted_text,
-
-            "source":
-            normalized_source,
-
-            "destination":
-            normalized_destination,
-
-            "provider":
-            cached_data.get("provider"),
-
-            "response":
-            cached_data.get("response"),
-
-            "route_info":
-            cached_data.get("route_info"),
-
-            "metrics": {
-
-                "cache_hit": True,
-
-                "cache_size":
-                _redis_size(),
-
-                "ocr_time_sec":
-                round(ocr_time, 3),
-
-                "total_duration_sec":
-                round(total_time, 3)
-            }
-        }
-
-    # ROUTE RETRIEVAL
-    retrieval_timer = Timer()
-
-    route_info = find_route(
-        source,
-        destination
-    )
-
-    retrieval_time = retrieval_timer.elapsed()
-
-    if not route_info:
-
-        return {
-            "error": "No route found."
-        }
-
-    # PROMPT
-
-    prompt = build_prompt(
-        source,
-        destination,
-        route_info
-    )
-
-    # 
-    # OPENROUTER TRY
-
-    inference_timer = Timer()
-
-    llm_result = generate_openrouter_response(
-        prompt
-    )
-
-    fallback_used = False
-
-    # FALLBACK TO OLLAMA
-
-    if not llm_result["success"]:
-
-        fallback_used = True
-
-        llm_result = generate_local_response(
-            prompt
+    prompt = build_prompt(source, destination, route)
+    provider = "openrouter"
+    response = generate_openrouter_response(prompt)
+    if response is None:
+        provider = "ollama"
+        response = generate_local_response(prompt)
+    if response is None:
+        provider = "deterministic"
+        response = (
+            f"Take the {route['line']} from {route['stations_between'][0]} to "
+            f"{route['stations_between'][-1]} ({route['stops']} stops)."
         )
 
-    inference_time = inference_timer.elapsed()
+    value = {"route_info": route, "provider": provider, "response": response}
+    # Keep provider recovery observable on the next request after a full outage.
+    if provider != "deterministic":
+        store_cached(key, value)
+    return value, "miss"
 
-    # FINAL FAILURE
 
-    if not llm_result["success"]:
+def analyze_ticket_image(image_path: str) -> dict:
+    started = perf_counter()
+    extracted_text = extract_text_from_image(image_path)
+    ocr_time = perf_counter() - started
+    source, destination = extract_source_destination(extracted_text)
+    if not source or not destination:
+        return {"error": "Could not detect source/destination.", "ocr_text": extracted_text}
 
-        return {
+    route_started = perf_counter()
+    source = normalize_station_name(source)
+    destination = normalize_station_name(destination)
+    route_info = find_route(source, destination)
+    retrieval_time = perf_counter() - route_started
+    if route_info is None:
+        return {"error": "No route found."}
 
-            "error":
-            "Both OpenRouter and Ollama failed.",
+    guidance_started = perf_counter()
+    key = guidance_cache_key(source, destination)
+    cached = get_cached(key)
+    if cached is not None:
+        guidance, cache_status = cached, "hit"
+    else:
+        (guidance, cache_status), coalesced = FLIGHTS.run(
+            key, lambda: generate_guidance(source, destination, route_info, key)
+        )
+        if coalesced:
+            cache_status = "coalesced"
 
-            "details":
-            llm_result
-        }
-
-    response = llm_result["response"]
-
-    provider = llm_result["provider"]
-
-    # STORE CACHE
-    _redis_set(
-        cache_key,
-        {
-            "provider": provider,
-            "response": response,
-            "route_info": route_info
-        }
+    total_time = perf_counter() - started
+    logger.info(
+        "route_analyzed cache_status=%s provider=%s duration_ms=%.1f",
+        cache_status, guidance["provider"], total_time * 1000,
     )
-
-    total_time = total_timer.elapsed()
-
     return {
-        "cache_hit": False,
-        "fallback_used": fallback_used,
-        "provider": provider,
+        **guidance,
+        "cache_hit": cache_status == "hit",
+        "fallback_used": guidance["provider"] != "openrouter",
         "ocr_text": extracted_text,
-        "source": normalized_source,
-        "destination": normalized_destination,
-        "response": response,
-        "route_info": route_info,
+        "source": source,
+        "destination": destination,
         "metrics": {
-            "cache_hit": False,
-            "cache_size":
-            _redis_size(),
-            "ocr_time_sec":
-            round(ocr_time, 3),
-            "retrieval_time_sec":
-            round(retrieval_time, 3),
-            "inference_time_sec":
-            round(inference_time, 3),
-            "total_duration_sec":
-            round(total_time, 3)
-        }
+            "cache_hit": cache_status == "hit",
+            "cache_status": cache_status,
+            "ocr_time_sec": round(ocr_time, 3),
+            "retrieval_time_sec": round(retrieval_time, 3),
+            "inference_time_sec": (
+                round(perf_counter() - guidance_started, 3) if cache_status == "miss" else 0.0
+            ),
+            "guidance_time_sec": round(total_time - (guidance_started - started), 3),
+            "total_duration_sec": round(total_time, 3),
+        },
     }

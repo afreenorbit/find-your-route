@@ -1,0 +1,422 @@
+{
+  "variant": "no-coalescing",
+  "environment": {
+    "python": "3.12.13",
+    "os": "Windows-11-10.0.26300-SP0"
+  },
+  "workload": {
+    "provider_delay_ms_per_call": 120,
+    "actual_ocr": false,
+    "injected_ocr_ms": 8,
+    "redis": "real",
+    "http": "loopback HTTP, single Uvicorn worker on a separate thread",
+    "paid_api_calls": 0
+  },
+  "trials": [
+    {
+      "warm": {
+        "requests": 240,
+        "concurrency": 20,
+        "duration_sec": 1.8558522000021185,
+        "requests_per_sec": 129.32064309847846,
+        "latency_ms": {
+          "p50": 80.88594999935594,
+          "p95": 462.951024994981,
+          "p99": 986.4922780033476
+        },
+        "reported_ocr_ms_p50": 11.0,
+        "cache_outcomes": {
+          "hit": 240
+        },
+        "provider_outcomes": {
+          "openrouter": 240
+        },
+        "failures": {},
+        "provider_calls": {}
+      },
+      "mixed_80_20": {
+        "requests": 240,
+        "concurrency": 20,
+        "duration_sec": 2.0940340000015567,
+        "requests_per_sec": 114.6113195868938,
+        "latency_ms": {
+          "p50": 88.98694999879808,
+          "p95": 435.53509000448685,
+          "p99": 642.1484480029903
+        },
+        "reported_ocr_ms_p50": 11.0,
+        "cache_outcomes": {
+          "miss": 49,
+          "hit": 191
+        },
+        "provider_outcomes": {
+          "openrouter": 240
+        },
+        "failures": {},
+        "provider_calls": {
+          "openrouter": 49
+        }
+      },
+      "same_key_cold_burst": {
+        "requests": 20,
+        "concurrency": 20,
+        "duration_sec": 0.26344809999864083,
+        "requests_per_sec": 75.91628104398241,
+        "latency_ms": {
+          "p50": 234.2802000021038,
+          "p95": 238.0778000020655,
+          "p99": 238.4957999998005
+        },
+        "reported_ocr_ms_p50": 15.0,
+        "cache_outcomes": {
+          "miss": 20
+        },
+        "provider_outcomes": {
+          "openrouter": 20
+        },
+        "failures": {},
+        "provider_calls": {
+          "openrouter": 20
+        }
+      },
+      "cloud_outage": {
+        "requests": 20,
+        "concurrency": 20,
+        "duration_sec": 0.41080470000451896,
+        "requests_per_sec": 48.68493471418412,
+        "latency_ms": {
+          "p50": 354.5937499984575,
+          "p95": 385.9026900052413,
+          "p99": 387.88157800496265
+        },
+        "reported_ocr_ms_p50": 13.5,
+        "cache_outcomes": {
+          "miss": 20
+        },
+        "provider_outcomes": {
+          "ollama": 20
+        },
+        "failures": {},
+        "provider_calls": {
+          "openrouter": 20,
+          "ollama": 20
+        }
+      },
+      "both_providers_down": {
+        "requests": 20,
+        "concurrency": 20,
+        "duration_sec": 0.3636343000034685,
+        "requests_per_sec": 55.0003121262467,
+        "latency_ms": {
+          "p50": 335.8156999966013,
+          "p95": 338.48205499743926,
+          "p99": 339.05289099770016
+        },
+        "reported_ocr_ms_p50": 14.0,
+        "cache_outcomes": {
+          "miss": 20
+        },
+        "provider_outcomes": {
+          "deterministic": 20
+        },
+        "failures": {},
+        "provider_calls": {
+          "openrouter": 20,
+          "ollama": 20
+        }
+      },
+      "first_request_after_recovery": {
+        "requests": 1,
+        "concurrency": 1,
+        "duration_sec": 0.1607743999993545,
+        "requests_per_sec": 6.219895704813795,
+        "latency_ms": {
+          "p50": 144.3379000047571,
+          "p95": 144.3379000047571,
+          "p99": 144.3379000047571
+        },
+        "reported_ocr_ms_p50": 10.0,
+        "cache_outcomes": {
+          "miss": 1
+        },
+        "provider_outcomes": {
+          "openrouter": 1
+        },
+        "failures": {},
+        "provider_calls": {
+          "openrouter": 1
+        }
+      }
+    },
+    {
+      "warm": {
+        "requests": 240,
+        "concurrency": 20,
+        "duration_sec": 1.860730100001092,
+        "requests_per_sec": 128.98162930768902,
+        "latency_ms": {
+          "p50": 78.58959999794024,
+          "p95": 553.1365849994467,
+          "p99": 887.4272460006596
+        },
+        "reported_ocr_ms_p50": 11.0,
+        "cache_outcomes": {
+          "hit": 240
+        },
+        "provider_outcomes": {
+          "openrouter": 240
+        },
+        "failures": {},
+        "provider_calls": {}
+      },
+      "mixed_80_20": {
+        "requests": 240,
+        "concurrency": 20,
+        "duration_sec": 1.9470588000040152,
+        "requests_per_sec": 123.26284136848105,
+        "latency_ms": {
+          "p50": 88.86039999924833,
+          "p95": 381.8772149999858,
+          "p99": 606.2759050048763
+        },
+        "reported_ocr_ms_p50": 11.0,
+        "cache_outcomes": {
+          "miss": 49,
+          "hit": 191
+        },
+        "provider_outcomes": {
+          "openrouter": 240
+        },
+        "failures": {},
+        "provider_calls": {
+          "openrouter": 49
+        }
+      },
+      "same_key_cold_burst": {
+        "requests": 20,
+        "concurrency": 20,
+        "duration_sec": 0.25993270000617485,
+        "requests_per_sec": 76.94299331913564,
+        "latency_ms": {
+          "p50": 232.32604999793693,
+          "p95": 234.1427850034961,
+          "p99": 234.3097570030659
+        },
+        "reported_ocr_ms_p50": 15.5,
+        "cache_outcomes": {
+          "miss": 20
+        },
+        "provider_outcomes": {
+          "openrouter": 20
+        },
+        "failures": {},
+        "provider_calls": {
+          "openrouter": 20
+        }
+      },
+      "cloud_outage": {
+        "requests": 20,
+        "concurrency": 20,
+        "duration_sec": 0.3829829999958747,
+        "requests_per_sec": 52.221639081148325,
+        "latency_ms": {
+          "p50": 356.36799999701907,
+          "p95": 358.7579100007133,
+          "p99": 359.2095019998669
+        },
+        "reported_ocr_ms_p50": 16.0,
+        "cache_outcomes": {
+          "miss": 20
+        },
+        "provider_outcomes": {
+          "ollama": 20
+        },
+        "failures": {},
+        "provider_calls": {
+          "openrouter": 20,
+          "ollama": 20
+        }
+      },
+      "both_providers_down": {
+        "requests": 20,
+        "concurrency": 20,
+        "duration_sec": 0.37116539999988163,
+        "requests_per_sec": 53.884332968553586,
+        "latency_ms": {
+          "p50": 344.8312000000442,
+          "p95": 347.10071500303457,
+          "p99": 347.2924630032503
+        },
+        "reported_ocr_ms_p50": 16.0,
+        "cache_outcomes": {
+          "miss": 20
+        },
+        "provider_outcomes": {
+          "deterministic": 20
+        },
+        "failures": {},
+        "provider_calls": {
+          "openrouter": 20,
+          "ollama": 20
+        }
+      },
+      "first_request_after_recovery": {
+        "requests": 1,
+        "concurrency": 1,
+        "duration_sec": 0.16250169999693753,
+        "requests_per_sec": 6.153781775937395,
+        "latency_ms": {
+          "p50": 144.95130000432255,
+          "p95": 144.95130000432255,
+          "p99": 144.95130000432255
+        },
+        "reported_ocr_ms_p50": 10.0,
+        "cache_outcomes": {
+          "miss": 1
+        },
+        "provider_outcomes": {
+          "openrouter": 1
+        },
+        "failures": {},
+        "provider_calls": {
+          "openrouter": 1
+        }
+      }
+    },
+    {
+      "warm": {
+        "requests": 240,
+        "concurrency": 20,
+        "duration_sec": 1.896743899997091,
+        "requests_per_sec": 126.53263310896537,
+        "latency_ms": {
+          "p50": 84.34365000357502,
+          "p95": 544.6964749993635,
+          "p99": 910.7412210005701
+        },
+        "reported_ocr_ms_p50": 11.0,
+        "cache_outcomes": {
+          "hit": 240
+        },
+        "provider_outcomes": {
+          "openrouter": 240
+        },
+        "failures": {},
+        "provider_calls": {}
+      },
+      "mixed_80_20": {
+        "requests": 240,
+        "concurrency": 20,
+        "duration_sec": 2.0316950000051293,
+        "requests_per_sec": 118.12796704199897,
+        "latency_ms": {
+          "p50": 87.95250000184751,
+          "p95": 442.27712999781926,
+          "p99": 572.2268429974791
+        },
+        "reported_ocr_ms_p50": 11.0,
+        "cache_outcomes": {
+          "miss": 48,
+          "hit": 192
+        },
+        "provider_outcomes": {
+          "openrouter": 240
+        },
+        "failures": {},
+        "provider_calls": {
+          "openrouter": 48
+        }
+      },
+      "same_key_cold_burst": {
+        "requests": 20,
+        "concurrency": 20,
+        "duration_sec": 0.26256000000284985,
+        "requests_per_sec": 76.17306520331702,
+        "latency_ms": {
+          "p50": 229.83134999958565,
+          "p95": 236.8312349975895,
+          "p99": 236.93056699637964
+        },
+        "reported_ocr_ms_p50": 14.0,
+        "cache_outcomes": {
+          "miss": 20
+        },
+        "provider_outcomes": {
+          "openrouter": 20
+        },
+        "failures": {},
+        "provider_calls": {
+          "openrouter": 20
+        }
+      },
+      "cloud_outage": {
+        "requests": 20,
+        "concurrency": 20,
+        "duration_sec": 0.38296700000501005,
+        "requests_per_sec": 52.22382085072175,
+        "latency_ms": {
+          "p50": 353.181600003154,
+          "p95": 356.88170500252454,
+          "p99": 359.63146099944424
+        },
+        "reported_ocr_ms_p50": 15.0,
+        "cache_outcomes": {
+          "miss": 20
+        },
+        "provider_outcomes": {
+          "ollama": 20
+        },
+        "failures": {},
+        "provider_calls": {
+          "openrouter": 20,
+          "ollama": 20
+        }
+      },
+      "both_providers_down": {
+        "requests": 20,
+        "concurrency": 20,
+        "duration_sec": 0.38125700000091456,
+        "requests_per_sec": 52.45805322906077,
+        "latency_ms": {
+          "p50": 354.14569999920786,
+          "p95": 357.80370000211406,
+          "p99": 358.9406599999347
+        },
+        "reported_ocr_ms_p50": 15.0,
+        "cache_outcomes": {
+          "miss": 20
+        },
+        "provider_outcomes": {
+          "deterministic": 20
+        },
+        "failures": {},
+        "provider_calls": {
+          "openrouter": 20,
+          "ollama": 20
+        }
+      },
+      "first_request_after_recovery": {
+        "requests": 1,
+        "concurrency": 1,
+        "duration_sec": 0.16207569999824045,
+        "requests_per_sec": 6.1699563846453005,
+        "latency_ms": {
+          "p50": 145.48110000032466,
+          "p95": 145.48110000032466,
+          "p99": 145.48110000032466
+        },
+        "reported_ocr_ms_p50": 11.0,
+        "cache_outcomes": {
+          "miss": 1
+        },
+        "provider_outcomes": {
+          "openrouter": 1
+        },
+        "failures": {},
+        "provider_calls": {
+          "openrouter": 1
+        }
+      }
+    }
+  ]
+}
