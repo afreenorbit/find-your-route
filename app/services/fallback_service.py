@@ -238,19 +238,23 @@ def guidance_cache_key(source: str, destination: str) -> str:
     return f"route-guidance:{CACHE_VERSION}:{pair}"
 
 
-def generate_guidance(source: str, destination: str, route: dict, key: str) -> tuple[dict, str]:
+def generate_guidance(
+    source: str, destination: str, route: dict, key: str
+) -> tuple[dict, str, float]:
     # A previous leader may have written the cache between the caller's miss
     # and this thread becoming the new leader.
     cached = get_cached(key)
     if cached is not None:
-        return cached, "hit"
+        return cached, "hit", 0.0
 
     prompt = build_prompt(source, destination, route)
+    inference_started = perf_counter()
     provider = "openrouter"
     response = generate_openrouter_response(prompt)
     if response is None:
         provider = "ollama"
         response = generate_local_response(prompt)
+    inference_time = perf_counter() - inference_started
     if response is None:
         provider = "deterministic"
         response = (
@@ -262,7 +266,7 @@ def generate_guidance(source: str, destination: str, route: dict, key: str) -> t
     # Keep provider recovery observable on the next request after a full outage.
     if provider != "deterministic":
         store_cached(key, value)
-    return value, "miss"
+    return value, "miss", inference_time
 
 
 def analyze_ticket_image(image_path: str) -> dict:
@@ -285,15 +289,17 @@ def analyze_ticket_image(image_path: str) -> dict:
     key = guidance_cache_key(source, destination)
     cached = get_cached(key)
     if cached is not None:
-        guidance, cache_status = cached, "hit"
+        guidance, cache_status, inference_time = cached, "hit", 0.0
     else:
-        (guidance, cache_status), coalesced = FLIGHTS.run(
+        (guidance, cache_status, inference_time), coalesced = FLIGHTS.run(
             key, lambda: generate_guidance(source, destination, route_info, key)
         )
         if coalesced:
             cache_status = "coalesced"
+            inference_time = 0.0
 
-    total_time = perf_counter() - started
+    finished = perf_counter()
+    total_time = finished - started
     logger.info(
         "route_analyzed cache_status=%s provider=%s duration_ms=%.1f",
         cache_status, guidance["provider"], total_time * 1000,
@@ -310,10 +316,8 @@ def analyze_ticket_image(image_path: str) -> dict:
             "cache_status": cache_status,
             "ocr_time_sec": round(ocr_time, 3),
             "retrieval_time_sec": round(retrieval_time, 3),
-            "inference_time_sec": (
-                round(perf_counter() - guidance_started, 3) if cache_status == "miss" else 0.0
-            ),
-            "guidance_time_sec": round(total_time - (guidance_started - started), 3),
+            "inference_time_sec": round(inference_time, 3),
+            "guidance_time_sec": round(finished - guidance_started, 3),
             "total_duration_sec": round(total_time, 3),
         },
     }

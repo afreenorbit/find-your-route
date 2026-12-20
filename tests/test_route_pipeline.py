@@ -35,6 +35,7 @@ def test_upload_contract_cache_ttl_alias_and_direction(monkeypatch, route_enviro
     assert first.json()["route_info"]["stations_between"] == ["Cubbon Park", "Mahatma Gandhi Road"]
     assert first.json()["metrics"]["cache_status"] == "miss"
     assert second.json()["cache_hit"] is True
+    assert second.json()["metrics"]["inference_time_sec"] == 0
     assert "Mahatma Gandhi Road" in second.json()["ocr_text"]
     assert len(calls) == 1
     key = service.guidance_cache_key("cubbon park", "mahatma gandhi road")
