@@ -1,0 +1,197 @@
+{
+  "cpu_threads": 2,
+  "synthetic": true,
+  "max_edge": 960,
+  "rows": [
+    {
+      "case": "clear",
+      "limit": 0,
+      "mode": "original",
+      "ocr_ms": 9168.304099992383,
+      "expected": [
+        "indiranagar",
+        "trinity"
+      ],
+      "recognized": [
+        "indiranagar",
+        "trinity"
+      ],
+      "correct": true
+    },
+    {
+      "case": "clear",
+      "limit": 960,
+      "mode": "preview",
+      "ocr_ms": 4387.362699999358,
+      "expected": [
+        "indiranagar",
+        "trinity"
+      ],
+      "recognized": [
+        "indiranagar",
+        "trinity"
+      ],
+      "correct": true
+    },
+    {
+      "case": "small_print",
+      "limit": 960,
+      "mode": "preview",
+      "ocr_ms": 4123.817599989707,
+      "expected": [
+        "hoodi",
+        "kundalahalli"
+      ],
+      "recognized": [
+        "hoodi",
+        "kundalahalli"
+      ],
+      "correct": true
+    },
+    {
+      "case": "small_print",
+      "limit": 0,
+      "mode": "original",
+      "ocr_ms": 9529.261699994095,
+      "expected": [
+        "hoodi",
+        "kundalahalli"
+      ],
+      "recognized": [
+        "hoodi",
+        "kundalahalli"
+      ],
+      "correct": true
+    },
+    {
+      "case": "skewed",
+      "limit": 0,
+      "mode": "original",
+      "ocr_ms": 8931.108399992809,
+      "expected": [
+        "cubbon park",
+        "vidhana soudha"
+      ],
+      "recognized": [
+        "cubbon park",
+        "vidhana soudha"
+      ],
+      "correct": true
+    },
+    {
+      "case": "skewed",
+      "limit": 960,
+      "mode": "preview",
+      "ocr_ms": 4446.189199996297,
+      "expected": [
+        "cubbon park",
+        "vidhana soudha"
+      ],
+      "recognized": [
+        "cubbon park",
+        "vidhana soudha"
+      ],
+      "correct": true
+    },
+    {
+      "case": "blurred",
+      "limit": 960,
+      "mode": "preview",
+      "ocr_ms": 4253.174400000717,
+      "expected": [
+        "kengeri",
+        "challaghatta"
+      ],
+      "recognized": [
+        "kengeri",
+        "challaghatta"
+      ],
+      "correct": true
+    },
+    {
+      "case": "blurred",
+      "limit": 0,
+      "mode": "original",
+      "ocr_ms": 8525.070700008655,
+      "expected": [
+        "kengeri",
+        "challaghatta"
+      ],
+      "recognized": [
+        "kengeri",
+        "challaghatta"
+      ],
+      "correct": true
+    },
+    {
+      "case": "compressed",
+      "limit": 0,
+      "mode": "original",
+      "ocr_ms": 8926.562299995567,
+      "expected": [
+        "trinity",
+        "indiranagar"
+      ],
+      "recognized": [
+        "trinity",
+        "indiranagar"
+      ],
+      "correct": true
+    },
+    {
+      "case": "compressed",
+      "limit": 960,
+      "mode": "preview",
+      "ocr_ms": 4373.156700006803,
+      "expected": [
+        "trinity",
+        "indiranagar"
+      ],
+      "recognized": [
+        "trinity",
+        "indiranagar"
+      ],
+      "correct": true
+    },
+    {
+      "case": "small_and_skewed",
+      "limit": 960,
+      "mode": "preview",
+      "ocr_ms": 4651.870000001509,
+      "expected": [
+        "trinity",
+        "cubbon park"
+      ],
+      "recognized": [
+        "trinity",
+        "cubbon park"
+      ],
+      "correct": true
+    },
+    {
+      "case": "small_and_skewed",
+      "limit": 0,
+      "mode": "original",
+      "ocr_ms": 9521.361400009482,
+      "expected": [
+        "trinity",
+        "cubbon park"
+      ],
+      "recognized": [
+        null,
+        "cubbon park"
+      ],
+      "correct": false
+    }
+  ],
+  "summary": {
+    "0": {
+      "correct": 5,
+      "median_ocr_ms": 9049.706249992596
+    },
+    "960": {
+      "correct": 6,
+      "median_ocr_ms": 4380.25970000308
+    }
+  }
+}

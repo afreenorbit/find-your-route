@@ -124,3 +124,36 @@ def test_singleflight_shares_generation_and_cleans_up():
         assert follower.result() == ("guidance", True)
     assert len(calls) == 1
     assert not flight.pending
+
+
+def test_preview_is_bounded_and_small_inputs_use_original(tmp_path, monkeypatch):
+    from PIL import Image
+
+    path = tmp_path / "ticket.png"
+    Image.new("RGB", (100, 40), (10, 20, 30)).save(path)
+    shapes = []
+
+    class Reader:
+        def readtext(self, pixels, *, detail):
+            shapes.append(pixels.shape)
+            assert tuple(pixels[0, 0]) == (30, 20, 10)
+            return ["Source: Indiranagar", "Destination: Trinity"]
+
+    monkeypatch.setattr(service, "ocr_reader", Reader)
+    assert service.extract_text_from_preview(str(path), 50)
+    assert service.extract_text_from_preview(str(path), 110) is None
+    assert shapes == [(20, 50, 3)]
+
+
+def test_preview_failure_retries_original_and_valid_preview_skips_it(monkeypatch):
+    text = "Source: Indiranagar\nDestination: Trinity"
+    originals = []
+    monkeypatch.setattr(service, "OCR_MAX_EDGE", 960)
+    monkeypatch.setattr(service, "extract_text_from_image",
+                        lambda path: originals.append(path) or text)
+    monkeypatch.setattr(service, "extract_text_from_preview", lambda *_: "Unreadable")
+    assert service.resolve_ticket("ticket")[1:3] == ("indiranagar", "trinity")
+    assert originals == ["ticket"]
+    monkeypatch.setattr(service, "extract_text_from_preview", lambda *_: text)
+    assert service.resolve_ticket("ticket")[4] == "preview"
+    assert originals == ["ticket"]

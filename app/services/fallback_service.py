@@ -27,6 +27,7 @@ OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "gemma4:e2b")
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
 OPENROUTER_READ_TIMEOUT = float(os.getenv("OPENROUTER_READ_TIMEOUT_SECONDS", "12"))
 OLLAMA_READ_TIMEOUT = float(os.getenv("OLLAMA_READ_TIMEOUT_SECONDS", "15"))
+OCR_MAX_EDGE = int(os.getenv("ROUTE_OCR_MAX_EDGE", "0"))
 GUIDANCE_VERSION = "v2"
 
 
@@ -78,6 +79,24 @@ def extract_text_from_image(image_path: str):
     extracted_text = "\n".join(result)
 
     return extracted_text
+
+
+def extract_text_from_preview(image_path: str, max_edge: int) -> str | None:
+    """Run OCR on a smaller copy only when the original exceeds the limit."""
+    import numpy as np
+    from PIL import Image, ImageOps
+
+    try:
+        with Image.open(image_path) as image:
+            if max(image.size) <= max_edge:
+                return None
+            oriented = ImageOps.exif_transpose(image)
+            oriented.thumbnail((max_edge, max_edge), Image.Resampling.LANCZOS)
+            pixels = np.asarray(oriented.convert("RGB"))[:, :, ::-1].copy()
+    except OSError:
+        return None
+    with OCR_LOCK:
+        return "\n".join(ocr_reader().readtext(pixels, detail=0))
 
 
 def extract_source_destination(text: str):
@@ -269,19 +288,41 @@ def generate_guidance(
     return value, "miss", inference_time
 
 
+def resolve_ticket(image_path: str) -> tuple:
+    ocr_time = retrieval_time = 0.0
+
+    def attempt(read):
+        nonlocal ocr_time, retrieval_time
+        started = perf_counter()
+        extracted = read()
+        ocr_time += perf_counter() - started
+        if extracted is None:
+            return None
+        started = perf_counter()
+        source, destination = extract_source_destination(extracted)
+        source = normalize_station_name(source) if source else None
+        destination = normalize_station_name(destination) if destination else None
+        route = find_route(source, destination) if source and destination else None
+        retrieval_time += perf_counter() - started
+        return extracted, source, destination, route
+
+    preview = None
+    if OCR_MAX_EDGE > 0:
+        preview = attempt(lambda: extract_text_from_preview(image_path, OCR_MAX_EDGE))
+    if preview is not None and preview[3]:
+        return (*preview, "preview", ocr_time, retrieval_time)
+    original = attempt(lambda: extract_text_from_image(image_path))
+    path = "original_retry" if preview is not None else "original"
+    return (*original, path, ocr_time, retrieval_time)
+
+
 def analyze_ticket_image(image_path: str) -> dict:
     started = perf_counter()
-    extracted_text = extract_text_from_image(image_path)
-    ocr_time = perf_counter() - started
-    source, destination = extract_source_destination(extracted_text)
+    extracted_text, source, destination, route_info, ocr_path, ocr_time, retrieval_time = (
+        resolve_ticket(image_path)
+    )
     if not source or not destination:
         return {"error": "Could not detect source/destination.", "ocr_text": extracted_text}
-
-    route_started = perf_counter()
-    source = normalize_station_name(source)
-    destination = normalize_station_name(destination)
-    route_info = find_route(source, destination)
-    retrieval_time = perf_counter() - route_started
     if route_info is None:
         return {"error": "No route found."}
 
@@ -301,8 +342,8 @@ def analyze_ticket_image(image_path: str) -> dict:
     finished = perf_counter()
     total_time = finished - started
     logger.info(
-        "route_analyzed cache_status=%s provider=%s duration_ms=%.1f",
-        cache_status, guidance["provider"], total_time * 1000,
+        "route_analyzed cache_status=%s provider=%s ocr_path=%s duration_ms=%.1f",
+        cache_status, guidance["provider"], ocr_path, total_time * 1000,
     )
     return {
         **guidance,
@@ -315,6 +356,7 @@ def analyze_ticket_image(image_path: str) -> dict:
             "cache_hit": cache_status == "hit",
             "cache_status": cache_status,
             "ocr_time_sec": round(ocr_time, 3),
+            "ocr_path": ocr_path,
             "retrieval_time_sec": round(retrieval_time, 3),
             "inference_time_sec": round(inference_time, 3),
             "guidance_time_sec": round(finished - guidance_started, 3),

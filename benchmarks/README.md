@@ -2,6 +2,23 @@
 
 The separate [TCP and TLS ticket upload study](PACKETS.md) includes a Wireshark capture walkthrough and an upload size comparison.
 
+## Bounded OCR pilot
+
+`ROUTE_OCR_MAX_EDGE=960` enables a backend preview for larger ticket images. EasyOCR first reads a resized copy. If the preview cannot produce a route in the station data, the service retries with the original image. Images already within the size limit go directly to the existing OCR path. The response records the selected path in `metrics.ocr_path`, and the OCR timer includes preview generation and any retry.
+
+```sh
+python benchmarks/ocr_preview.py --max-edge 960 --output benchmarks/results/ocr-preview.json
+```
+
+The comparison warms one CPU reader, alternates which path runs first, and checks the exact station pair on six generated tickets. Cases vary font size, tilt, blur, and compression. The default setting is zero, which leaves the existing path enabled until the preview has been tested against a diverse set of real tickets. An incorrect station that still exists in the dataset can pass the route check. The backend optimization reduces OCR work after upload and leaves the existing upload size unchanged.
+
+| OCR path | Median CPU OCR latency | Correct station pairs |
+| --- | ---: | ---: |
+| Original 1440 × 880 images | 9.05 s | 5/6 |
+| Preview bounded to 960 pixels | 4.38 s | 6/6 |
+
+The median fell 52% in the [raw run](results/ocr-preview.json). The original-size pass missed the source station on the small-print, skewed ticket. The preview read both stations. None of these six preview passes needed a retry, so the performance table does not quantify fallback cost. The backend tests cover the retry path.
+
 This benchmark measures multipart ticket requests over loopback TCP with one Uvicorn worker, a separate async HTTP client, and a real Redis 7.4.12 process. It compares the original route service, the improved service, and the improved service with same-key request coalescing disabled. The controlled run injects 8 ms of OCR work and 120 ms per provider attempt. It exercises the real HTTP route, parsing, deterministic route selection, cache client, and Redis. Stubbed provider calls run locally and cost nothing.
 
 ## Reproduce
