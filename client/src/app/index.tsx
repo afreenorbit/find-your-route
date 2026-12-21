@@ -696,6 +696,9 @@ export default function RoutePlannerDashboard() {
         const response = await fetch(`${base.replace(/\/$/, '')}/route/image`, {
           method: 'POST', body, headers: { Accept: 'application/json' },
         });
+        if (response.status === 503 && response.headers.has('Retry-After')) {
+          throw new Error('Ticket scanning is busy. Try again shortly.');
+        }
         if (!response.ok) throw new Error(`Server returned status code ${response.status}`);
         return response.json();
       }

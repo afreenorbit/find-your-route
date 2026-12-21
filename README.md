@@ -24,6 +24,8 @@ outages, and a separate real-OCR run.
 
 The [browser upload benchmark](benchmarks/README.md#browser-upload-resizing) measured 56% less median time to receive the multipart upload on seven synthetic tickets. [Wireshark packet views](benchmarks/PACKETS.md#results) show the TCP and TLS handshake and paced traffic in a separate capture.
 
+The [OCR overload benchmark](benchmarks/OVERLOAD.md) shows how a bounded queue protects worker threads and signals retryable overload. The [isolated TCP/TLS benchmark](benchmarks/NETWORK.md) compares fresh connections and keep-alive on clean, delayed, and lossy links, with a Wireshark screenshot of a SYN retry.
+
 
 ```mermaid
 graph TD

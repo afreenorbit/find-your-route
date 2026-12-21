@@ -1,0 +1,111 @@
+{
+  "clean": [],
+  "delay_only": [],
+  "delay_and_loss": [
+    {
+      "frame": 106,
+      "tcp_stream": 2,
+      "client_port": 35126,
+      "direction": "client_to_server",
+      "relative_seq": 0,
+      "tcp_payload_bytes": 0,
+      "tshark_rto_ms": 1003.838,
+      "request": {
+        "mode": "fresh",
+        "group": 0,
+        "request": 1,
+        "elapsed_ms": 1219.070618000842,
+        "tcp_ms": 1072.2480520016688,
+        "upload_complete_ms": 1183.2051277160645
+      }
+    },
+    {
+      "frame": 108,
+      "tcp_stream": 2,
+      "client_port": 35126,
+      "direction": "server_to_client",
+      "relative_seq": 0,
+      "tcp_payload_bytes": 0,
+      "tshark_rto_ms": 2.166,
+      "request": {
+        "mode": "fresh",
+        "group": 0,
+        "request": 1,
+        "elapsed_ms": 1219.070618000842,
+        "tcp_ms": 1072.2480520016688,
+        "upload_complete_ms": 1183.2051277160645
+      }
+    },
+    {
+      "frame": 142,
+      "tcp_stream": 3,
+      "client_port": 35132,
+      "direction": "client_to_server",
+      "relative_seq": 34562,
+      "tcp_payload_bytes": 9878,
+      "tshark_rto_ms": 273.16499999999996,
+      "request": {
+        "mode": "fresh",
+        "group": 0,
+        "request": 2,
+        "elapsed_ms": 561.1430149983789,
+        "tcp_ms": 70.72461700226995,
+        "upload_complete_ms": 524.3496894836426
+      }
+    },
+    {
+      "frame": 406,
+      "tcp_stream": 13,
+      "client_port": 35220,
+      "direction": "client_to_server",
+      "relative_seq": 0,
+      "tcp_payload_bytes": 0,
+      "tshark_rto_ms": 1025.4540000000002,
+      "request": {
+        "mode": "fresh",
+        "group": 1,
+        "request": 3,
+        "elapsed_ms": 1311.0208170000988,
+        "tcp_ms": 1092.5637999971514,
+        "upload_complete_ms": 1275.1333713531494
+      }
+    },
+    {
+      "frame": 408,
+      "tcp_stream": 13,
+      "client_port": 35220,
+      "direction": "server_to_client",
+      "relative_seq": 0,
+      "tcp_payload_bytes": 0,
+      "tshark_rto_ms": 3.307,
+      "request": {
+        "mode": "fresh",
+        "group": 1,
+        "request": 3,
+        "elapsed_ms": 1311.0208170000988,
+        "tcp_ms": 1092.5637999971514,
+        "upload_complete_ms": 1275.1333713531494
+      }
+    },
+    {
+      "frame": 454,
+      "tcp_stream": 13,
+      "client_port": 35220,
+      "direction": "server_to_client",
+      "relative_seq": 2953,
+      "tcp_payload_bytes": 372,
+      "tshark_rto_ms": 358.39700000000005,
+      "request": null
+    },
+    {
+      "frame": 547,
+      "tcp_stream": 13,
+      "client_port": 35220,
+      "direction": "client_to_server",
+      "relative_seq": 44440,
+      "tcp_payload_bytes": 0,
+      "tshark_rto_ms": 924.338,
+      "request": null
+    }
+  ]
+}

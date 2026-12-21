@@ -1,0 +1,461 @@
+{
+  "variant": "bounded",
+  "requests_per_burst": 12,
+  "worker_limit": 8,
+  "queue_limit_in_bounded_variant": 3,
+  "deadline_ms_in_bounded_variant": 1500,
+  "paid_api_calls": 0,
+  "trials": [
+    {
+      "samples": [
+        {
+          "status": 200,
+          "elapsed_ms": 1047.914299997501,
+          "body_to_ocr_ms": 9.588599990820512,
+          "ocr_queue_ms": 0.0,
+          "retry_after": null,
+          "correct": true
+        },
+        {
+          "status": 200,
+          "elapsed_ms": 2079.2826999968383,
+          "body_to_ocr_ms": 965.1778999977978,
+          "ocr_queue_ms": 959.0,
+          "retry_after": null,
+          "correct": true
+        },
+        {
+          "status": 503,
+          "elapsed_ms": 1597.318499989342,
+          "body_to_ocr_ms": null,
+          "ocr_queue_ms": null,
+          "retry_after": "2",
+          "correct": false
+        },
+        {
+          "status": 503,
+          "elapsed_ms": 1596.3659999979427,
+          "body_to_ocr_ms": null,
+          "ocr_queue_ms": null,
+          "retry_after": "2",
+          "correct": false
+        },
+        {
+          "status": 503,
+          "elapsed_ms": 100.49820000131149,
+          "body_to_ocr_ms": null,
+          "ocr_queue_ms": null,
+          "retry_after": "2",
+          "correct": false
+        },
+        {
+          "status": 503,
+          "elapsed_ms": 100.39910000341479,
+          "body_to_ocr_ms": null,
+          "ocr_queue_ms": null,
+          "retry_after": "2",
+          "correct": false
+        },
+        {
+          "status": 503,
+          "elapsed_ms": 100.3091000020504,
+          "body_to_ocr_ms": null,
+          "ocr_queue_ms": null,
+          "retry_after": "2",
+          "correct": false
+        },
+        {
+          "status": 503,
+          "elapsed_ms": 100.23010001168586,
+          "body_to_ocr_ms": null,
+          "ocr_queue_ms": null,
+          "retry_after": "2",
+          "correct": false
+        },
+        {
+          "status": 503,
+          "elapsed_ms": 100.33270000712946,
+          "body_to_ocr_ms": null,
+          "ocr_queue_ms": null,
+          "retry_after": "2",
+          "correct": false
+        },
+        {
+          "status": 503,
+          "elapsed_ms": 100.27110000373796,
+          "body_to_ocr_ms": null,
+          "ocr_queue_ms": null,
+          "retry_after": "2",
+          "correct": false
+        },
+        {
+          "status": 503,
+          "elapsed_ms": 100.51899999962188,
+          "body_to_ocr_ms": null,
+          "ocr_queue_ms": null,
+          "retry_after": "2",
+          "correct": false
+        },
+        {
+          "status": 503,
+          "elapsed_ms": 100.78989999601617,
+          "body_to_ocr_ms": null,
+          "ocr_queue_ms": null,
+          "retry_after": "2",
+          "correct": false
+        }
+      ],
+      "probe_samples_ms": {
+        "async": [
+          53.26250000507571,
+          4.83739998890087,
+          6.863599992357194,
+          4.9670000007608905,
+          4.353999989689328,
+          6.803399999625981,
+          3.851999994367361,
+          8.527799989678897,
+          4.836799998884089,
+          6.4430999918840826,
+          4.458499999600463,
+          7.6569999946514145,
+          7.150700010242872,
+          7.3631999985082075,
+          3.8237999979173765
+        ],
+        "worker": [
+          36.605999994208105,
+          5.1438999944366515,
+          7.444600007147528,
+          5.636399990180507,
+          4.807499994058162,
+          8.858400004100986,
+          5.786199995782226,
+          11.012100003426895,
+          6.080399994971231,
+          7.236599994939752,
+          6.8402000033529475,
+          10.00390000990592,
+          8.090600007562898,
+          8.02059999841731,
+          5.7493000058457255
+        ]
+      },
+      "burst_elapsed_ms": 2156.5483000013046,
+      "first_scan_after_burst": {
+        "status": 200,
+        "elapsed_ms": 960.8168999984628,
+        "body_to_ocr_ms": 1.40530000498984,
+        "ocr_queue_ms": 0.0,
+        "retry_after": null,
+        "correct": true
+      }
+    },
+    {
+      "samples": [
+        {
+          "status": 200,
+          "elapsed_ms": 1052.0783999963896,
+          "body_to_ocr_ms": 5.009400003473274,
+          "ocr_queue_ms": 0.0,
+          "retry_after": null,
+          "correct": true
+        },
+        {
+          "status": 200,
+          "elapsed_ms": 2096.917899994878,
+          "body_to_ocr_ms": 972.0875000057276,
+          "ocr_queue_ms": 969.0,
+          "retry_after": null,
+          "correct": true
+        },
+        {
+          "status": 503,
+          "elapsed_ms": 1571.5871000138577,
+          "body_to_ocr_ms": null,
+          "ocr_queue_ms": null,
+          "retry_after": "2",
+          "correct": false
+        },
+        {
+          "status": 503,
+          "elapsed_ms": 1570.6656000111252,
+          "body_to_ocr_ms": null,
+          "ocr_queue_ms": null,
+          "retry_after": "2",
+          "correct": false
+        },
+        {
+          "status": 503,
+          "elapsed_ms": 90.8769000088796,
+          "body_to_ocr_ms": null,
+          "ocr_queue_ms": null,
+          "retry_after": "2",
+          "correct": false
+        },
+        {
+          "status": 503,
+          "elapsed_ms": 91.75849999883212,
+          "body_to_ocr_ms": null,
+          "ocr_queue_ms": null,
+          "retry_after": "2",
+          "correct": false
+        },
+        {
+          "status": 503,
+          "elapsed_ms": 92.57739999156911,
+          "body_to_ocr_ms": null,
+          "ocr_queue_ms": null,
+          "retry_after": "2",
+          "correct": false
+        },
+        {
+          "status": 503,
+          "elapsed_ms": 96.36870000394993,
+          "body_to_ocr_ms": null,
+          "ocr_queue_ms": null,
+          "retry_after": "2",
+          "correct": false
+        },
+        {
+          "status": 503,
+          "elapsed_ms": 97.67220000503585,
+          "body_to_ocr_ms": null,
+          "ocr_queue_ms": null,
+          "retry_after": "2",
+          "correct": false
+        },
+        {
+          "status": 503,
+          "elapsed_ms": 97.88670000853017,
+          "body_to_ocr_ms": null,
+          "ocr_queue_ms": null,
+          "retry_after": "2",
+          "correct": false
+        },
+        {
+          "status": 503,
+          "elapsed_ms": 97.94430001056753,
+          "body_to_ocr_ms": null,
+          "ocr_queue_ms": null,
+          "retry_after": "2",
+          "correct": false
+        },
+        {
+          "status": 503,
+          "elapsed_ms": 98.16870000213385,
+          "body_to_ocr_ms": null,
+          "ocr_queue_ms": null,
+          "retry_after": "2",
+          "correct": false
+        }
+      ],
+      "probe_samples_ms": {
+        "async": [
+          54.908300007809885,
+          5.828100009239279,
+          4.9116000009234995,
+          5.084699994768016,
+          3.8558000087505206,
+          6.862199996248819,
+          6.178200012072921,
+          4.92120000126306,
+          4.826799995498732,
+          5.309999993187375,
+          3.468099996098317,
+          6.7414999939501286,
+          4.095700001926161,
+          7.604200000059791,
+          6.197499998961575,
+          6.627000009757467
+        ],
+        "worker": [
+          36.69839999929536,
+          7.945499994093552,
+          5.517500001587905,
+          6.756600007065572,
+          4.848399999900721,
+          8.447300002444535,
+          6.217200003447942,
+          4.933700009132735,
+          5.374799991841428,
+          7.198499995865859,
+          4.556200001388788,
+          9.68740000098478,
+          5.798700003651902,
+          9.208299990859814,
+          7.179000007454306,
+          6.698199998936616
+        ]
+      },
+      "burst_elapsed_ms": 2233.9441000076476,
+      "first_scan_after_burst": {
+        "status": 200,
+        "elapsed_ms": 992.8789000114193,
+        "body_to_ocr_ms": 1.644300005864352,
+        "ocr_queue_ms": 0.0,
+        "retry_after": null,
+        "correct": true
+      }
+    },
+    {
+      "samples": [
+        {
+          "status": 200,
+          "elapsed_ms": 1044.4548000086797,
+          "body_to_ocr_ms": 5.083799987914972,
+          "ocr_queue_ms": 0.0,
+          "retry_after": null,
+          "correct": true
+        },
+        {
+          "status": 200,
+          "elapsed_ms": 1991.4895999972941,
+          "body_to_ocr_ms": 976.0231999971438,
+          "ocr_queue_ms": 973.0,
+          "retry_after": null,
+          "correct": true
+        },
+        {
+          "status": 503,
+          "elapsed_ms": 1600.7623999903444,
+          "body_to_ocr_ms": null,
+          "ocr_queue_ms": null,
+          "retry_after": "2",
+          "correct": false
+        },
+        {
+          "status": 503,
+          "elapsed_ms": 1600.3624000004493,
+          "body_to_ocr_ms": null,
+          "ocr_queue_ms": null,
+          "retry_after": "2",
+          "correct": false
+        },
+        {
+          "status": 503,
+          "elapsed_ms": 91.68050000153016,
+          "body_to_ocr_ms": null,
+          "ocr_queue_ms": null,
+          "retry_after": "2",
+          "correct": false
+        },
+        {
+          "status": 503,
+          "elapsed_ms": 91.72189999662805,
+          "body_to_ocr_ms": null,
+          "ocr_queue_ms": null,
+          "retry_after": "2",
+          "correct": false
+        },
+        {
+          "status": 503,
+          "elapsed_ms": 91.76389999629464,
+          "body_to_ocr_ms": null,
+          "ocr_queue_ms": null,
+          "retry_after": "2",
+          "correct": false
+        },
+        {
+          "status": 503,
+          "elapsed_ms": 94.00729999470059,
+          "body_to_ocr_ms": null,
+          "ocr_queue_ms": null,
+          "retry_after": "2",
+          "correct": false
+        },
+        {
+          "status": 503,
+          "elapsed_ms": 94.3598000012571,
+          "body_to_ocr_ms": null,
+          "ocr_queue_ms": null,
+          "retry_after": "2",
+          "correct": false
+        },
+        {
+          "status": 503,
+          "elapsed_ms": 99.72189999825787,
+          "body_to_ocr_ms": null,
+          "ocr_queue_ms": null,
+          "retry_after": "2",
+          "correct": false
+        },
+        {
+          "status": 503,
+          "elapsed_ms": 100.46919999876991,
+          "body_to_ocr_ms": null,
+          "ocr_queue_ms": null,
+          "retry_after": "2",
+          "correct": false
+        },
+        {
+          "status": 503,
+          "elapsed_ms": 99.74840001086704,
+          "body_to_ocr_ms": null,
+          "ocr_queue_ms": null,
+          "retry_after": "2",
+          "correct": false
+        }
+      ],
+      "probe_samples_ms": {
+        "async": [
+          58.457300008740276,
+          6.002899986924604,
+          7.075499990605749,
+          8.421099992119707,
+          5.196300000534393,
+          4.521199996815994,
+          6.780000010621734,
+          6.55679999908898,
+          5.491599993547425,
+          5.126999996718951,
+          5.198300001211464,
+          5.73160000203643,
+          4.982600003131665,
+          7.962700008647516,
+          7.086700003128499
+        ],
+        "worker": [
+          42.67650000110734,
+          6.418299992219545,
+          7.760799999232404,
+          8.18440000875853,
+          5.5998000025283545,
+          5.365400007576682,
+          8.382100000744686,
+          7.152999998652376,
+          7.637600007001311,
+          5.898400006117299,
+          5.851199995959178,
+          7.4471999978413805,
+          6.1661999934585765,
+          12.023699993733317,
+          7.60880000598263
+        ]
+      },
+      "burst_elapsed_ms": 2081.282499988447,
+      "first_scan_after_burst": {
+        "status": 200,
+        "elapsed_ms": 1013.4671999985585,
+        "body_to_ocr_ms": 2.059999998891726,
+        "ocr_queue_ms": 0.0,
+        "retry_after": null,
+        "correct": true
+      }
+    }
+  ],
+  "summary": {
+    "successful": 6,
+    "rejected_503": 30,
+    "accepted_p95_ms": 2092.509099995368,
+    "body_to_reader_p95_ms": 975.0392749992898,
+    "accepted_queue_p95_ms": 972.0,
+    "rejected_p50_ms": 99.98925001127645,
+    "async_health_p95_ms": 42.078825001226505,
+    "worker_health_p95_ms": 30.460424994089408,
+    "burst_median_ms": 2156.5483000013046,
+    "next_scan_median_ms": 992.8789000114193,
+    "worker_health_first_probe_p50_ms": 36.69839999929536,
+    "worker_health_max_ms": 42.67650000110734
+  }
+}

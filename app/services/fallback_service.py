@@ -318,9 +318,11 @@ def resolve_ticket(image_path: str) -> tuple:
 
 def analyze_ticket_image(image_path: str) -> dict:
     started = perf_counter()
-    extracted_text, source, destination, route_info, ocr_path, ocr_time, retrieval_time = (
-        resolve_ticket(image_path)
-    )
+    return complete_ticket(resolve_ticket(image_path), started)
+
+
+def complete_ticket(resolved: tuple, started: float) -> dict:
+    extracted_text, source, destination, route_info, ocr_path, ocr_time, retrieval_time = resolved
     if not source or not destination:
         return {"error": "Could not detect source/destination.", "ocr_text": extracted_text}
     if route_info is None:

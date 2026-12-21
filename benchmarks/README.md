@@ -2,6 +2,9 @@
 
 The separate [TCP and TLS ticket upload study](PACKETS.md) includes a Wireshark capture walkthrough and an upload size comparison.
 
+- [OCR overload and queue deadlines](OVERLOAD.md)
+- [Fresh TLS connections versus keep-alive with real packet loss](NETWORK.md)
+
 ## Bounded OCR pilot
 
 `ROUTE_OCR_MAX_EDGE=960` enables a backend preview for larger ticket images. EasyOCR first reads a resized copy. If the preview cannot produce a route in the station data, the service retries with the original image. Images already within the size limit go directly to the existing OCR path. The response records the selected path in `metrics.ocr_path`, and the OCR timer includes preview generation and any retry.

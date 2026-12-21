@@ -37,7 +37,7 @@ def test_upload_contract_cache_ttl_alias_and_direction(monkeypatch, route_enviro
     assert second.json()["cache_hit"] is True
     assert second.json()["metrics"]["inference_time_sec"] == 0
     assert set(part.split(";")[0] for part in second.headers["Server-Timing"].split(", ")) == {
-        "ocr", "route", "guidance", "pipeline"
+        "ocr", "ocr_queue", "route", "guidance", "pipeline"
     }
     assert "Mahatma Gandhi Road" in second.json()["ocr_text"]
     assert len(calls) == 1
@@ -81,8 +81,8 @@ def test_upload_rejects_invalid_size_and_removes_private_temp_file(monkeypatch, 
 
     paths = []
     monkeypatch.setattr(analyze, "MAX_IMAGE_BYTES", 32)
-    monkeypatch.setattr(analyze, "analyze_ticket_image",
-                        lambda path: paths.append(Path(path)) or {"route_info": {}})
+    monkeypatch.setattr(analyze, "resolve_ticket", lambda path: paths.append(Path(path)))
+    monkeypatch.setattr(analyze, "complete_ticket", lambda *_: {"route_info": {}})
     with TestClient(app) as client:
         assert send_ticket(client, b"").status_code == 400
         assert send_ticket(client, b"a" * 33).status_code == 413
