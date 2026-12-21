@@ -14,6 +14,7 @@ import {
   useWindowDimensions
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { 
   UploadCloud, 
   MapPin, 
@@ -167,6 +168,8 @@ export default function RoutePlannerDashboard() {
 
   // OCR and Image States
   const [imageUri, setImageUri] = useState<string | null>(null);
+  const [useOriginal, setUseOriginal] = useState(false);
+  const [uploadSummary, setUploadSummary] = useState('');
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   
@@ -614,7 +617,8 @@ export default function RoutePlannerDashboard() {
       });
 
       if (!result.canceled && result.assets && result.assets.length > 0) {
-        const selectedUri = result.assets[0].uri;
+        const asset = result.assets[0];
+        const selectedUri = asset.uri;
         setImageUri(selectedUri);
         
         // Reset previous results
@@ -628,7 +632,7 @@ export default function RoutePlannerDashboard() {
         setCacheHit(null);
         setFallbackUsed(null);
         
-        await uploadTicket(selectedUri);
+        await uploadTicket(asset);
       }
     } catch (err: any) {
       setError(`Failed to pick image: ${err.message || err}`);
@@ -636,38 +640,81 @@ export default function RoutePlannerDashboard() {
   };
 
   // Upload Ticket to OCR Backend
-  const uploadTicket = async (uri: string) => {
+  const uploadTicket = async (asset: ImagePicker.ImagePickerAsset) => {
     setLoading(true);
     setError(null);
+    setUploadSummary('');
 
     try {
-      const formData = new FormData();
-      
-      if (Platform.OS === 'web') {
-        const response = await fetch(uri);
-        const blob = await response.blob();
-        formData.append('file', blob as any, 'ticket.jpg');
+      const originalBlob = Platform.OS === 'web'
+        ? asset.file ?? await (await fetch(asset.uri)).blob()
+        : undefined;
+      const originalBytes = originalBlob?.size ?? asset.fileSize;
+      let optimized: { uri: string; blob?: Blob } | undefined;
+      if (!useOriginal && Math.max(asset.width, asset.height) > 960) {
+        try {
+          const context = ImageManipulator.manipulate(asset.uri);
+          try {
+            context.resize(asset.width >= asset.height ? { width: 960 } : { height: 960 });
+            const image = await context.renderAsync();
+            try {
+              const resized = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.86 });
+              if (Platform.OS === 'web') {
+                try {
+                  const blob = await (await fetch(resized.uri)).blob();
+                  if (!originalBytes || blob.size < originalBytes) optimized = { uri: resized.uri, blob };
+                } finally {
+                  URL.revokeObjectURL(resized.uri);
+                }
+              } else {
+                optimized = { uri: resized.uri };
+              }
+            } finally {
+              image.release();
+            }
+          } finally {
+            context.release();
+          }
+        } catch {
+          // Keep ticket upload available when local decoding or conversion fails.
+        }
+      }
+
+      async function send(variant?: { uri: string; blob?: Blob }) {
+        const body = new FormData();
+        const blob = variant?.blob ?? originalBlob;
+        if (blob) {
+          body.append('file', blob, variant ? 'ticket.jpg' : asset.fileName ?? 'ticket');
+        } else {
+          body.append('file', {
+            uri: variant?.uri ?? asset.uri,
+            name: variant ? 'ticket.jpg' : asset.fileName ?? 'ticket.jpg',
+            type: variant ? 'image/jpeg' : asset.mimeType ?? 'image/jpeg',
+          } as unknown as Blob);
+        }
+        const base = process.env.EXPO_PUBLIC_ROUTE_API_URL ?? 'http://127.0.0.1:8000';
+        const response = await fetch(`${base.replace(/\/$/, '')}/route/image`, {
+          method: 'POST', body, headers: { Accept: 'application/json' },
+        });
+        if (!response.ok) throw new Error(`Server returned status code ${response.status}`);
+        return response.json();
+      }
+
+      let data = await send(optimized);
+      const retried = !!(optimized && data.error && !data.route_info);
+      if (retried) data = await send();
+      if (retried) {
+        setUploadSummary('Resized scan could not resolve a route. Original image uploaded.');
+      } else if (optimized) {
+        const resizedBytes = optimized.blob?.size;
+        setUploadSummary(resizedBytes && originalBytes
+          ? `Resized before upload · ${Math.round(resizedBytes / 1024)} KB from ${Math.round(originalBytes / 1024)} KB`
+          : 'Resized before upload · 960 px maximum');
       } else {
-        formData.append('file', {
-          uri,
-          name: 'ticket.jpg',
-          type: 'image/jpeg',
-        } as any);
+        setUploadSummary(originalBytes
+          ? `Original upload · ${Math.round(originalBytes / 1024)} KB`
+          : 'Original image uploaded');
       }
-
-      const response = await fetch('http://127.0.0.1:8000/route/image', {
-        method: 'POST',
-        body: formData,
-        headers: {
-          'Accept': 'application/json',
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error(`Server returned status code ${response.status}`);
-      }
-
-      const data = await response.json();
 
       if (data.error) {
         setError(data.error);
@@ -1197,7 +1244,7 @@ export default function RoutePlannerDashboard() {
                 <View style={[styles.gridContainer, isMobile && { flexDirection: 'column' }]}>
                   {/* Left: Scanned Ticket Card */}
                   <View style={[styles.leftColumn, isMobile && { minWidth: '100%', flex: undefined }]}>
-                    <View style={[styles.lightGlassCard, { backgroundImage: `url(${PEXELS_IMAGES.platformLowAngle})` } as any]}>
+                    <View style={styles.lightGlassCard}>
                       <Text style={styles.lightCardTitle}>Metro ticket upload</Text>
                       <Text style={styles.lightCardDescription}>
                         Upload or capture an image of your physical Namma Metro ticket.
@@ -1233,6 +1280,23 @@ export default function RoutePlannerDashboard() {
                           </View>
                         )}
                       </TouchableOpacity>
+                      <TouchableOpacity
+                        accessibilityRole="switch"
+                        accessibilityLabel="Send original image"
+                        accessibilityState={{ checked: useOriginal }}
+                        disabled={loading}
+                        onPress={() => setUseOriginal((value) => !value)}
+                        style={{ marginTop: 12, alignSelf: 'flex-start' }}
+                      >
+                        <Text style={styles.lightUploadSubtext}>
+                          {useOriginal ? 'Original image on' : 'Send original image'}
+                        </Text>
+                      </TouchableOpacity>
+                      {!!uploadSummary && (
+                        <Text accessibilityLiveRegion="polite" style={styles.uploadResult}>
+                          {uploadSummary}
+                        </Text>
+                      )}
 
                       {loading && (
                         <View style={styles.lightScanningStatusContainer}>
@@ -1369,7 +1433,7 @@ export default function RoutePlannerDashboard() {
                 {/* Route visual results details */}
                 {routeInfo && (
                   <View style={styles.resultContainer}>
-                    <View style={[styles.lightGlassCard, { backgroundImage: `url(${PEXELS_IMAGES.trainPlatformMinimal})` } as any]}>
+                    <View style={styles.lightGlassCard}>
                       <View style={styles.routeHeader}>
                         <View>
                           <Text style={styles.lightSectionLabel}>RECOMMENDED TRANSIT ROUTE</Text>
@@ -3798,6 +3862,12 @@ const styles = StyleSheet.create({
     color: '#4B5563',
     fontSize: 12,
     fontFamily: Platform.OS === 'web' ? '"DM Sans", sans-serif' : 'System',
+  },
+  uploadResult: {
+    marginTop: 10,
+    color: '#115E59',
+    fontSize: 14,
+    fontWeight: '600',
   },
   lightScanningStatusContainer: {
     flexDirection: 'row',

@@ -1,0 +1,332 @@
+{
+  "chromium": "159.0.8154.110",
+  "upload_bytes_per_second": 49152,
+  "summary": {
+    "original": {
+      "correct": 6,
+      "first_attempt_correct": 6,
+      "retries": 0,
+      "median_multipart_bytes": 32341,
+      "median_server_body_ms": 684.598,
+      "median_elapsed_ms": 11139
+    },
+    "resize_preferred": {
+      "correct": 7,
+      "first_attempt_correct": 7,
+      "retries": 0,
+      "median_multipart_bytes": 14540,
+      "median_server_body_ms": 299.671,
+      "median_elapsed_ms": 5072
+    }
+  },
+  "records": [
+    {
+      "ticket": "clear",
+      "variant": "original",
+      "expected": {
+        "source": "indiranagar",
+        "destination": "trinity"
+      },
+      "attempts": [
+        {
+          "body_ms": 944.395,
+          "multipart_bytes": 45278,
+          "source": "indiranagar",
+          "destination": "trinity",
+          "ocr_ms": 10136
+        }
+      ],
+      "elapsed_ms": 11187,
+      "first_attempt_correct": true,
+      "correct": true,
+      "body_ms": 944.395,
+      "multipart_bytes": 45278
+    },
+    {
+      "ticket": "clear",
+      "variant": "resize_preferred",
+      "expected": {
+        "source": "indiranagar",
+        "destination": "trinity"
+      },
+      "attempts": [
+        {
+          "body_ms": 371.854,
+          "multipart_bytes": 17954,
+          "source": "indiranagar",
+          "destination": "trinity",
+          "ocr_ms": 4557
+        }
+      ],
+      "elapsed_ms": 5315,
+      "first_attempt_correct": true,
+      "correct": true,
+      "body_ms": 371.854,
+      "multipart_bytes": 17954
+    },
+    {
+      "ticket": "small_print",
+      "variant": "resize_preferred",
+      "expected": {
+        "source": "hoodi",
+        "destination": "kundalahalli"
+      },
+      "attempts": [
+        {
+          "body_ms": 235.148,
+          "multipart_bytes": 11302,
+          "source": "hoodi",
+          "destination": "kundalahalli",
+          "ocr_ms": 4602
+        }
+      ],
+      "elapsed_ms": 5056,
+      "first_attempt_correct": true,
+      "correct": true,
+      "body_ms": 235.148,
+      "multipart_bytes": 11302
+    },
+    {
+      "ticket": "small_print",
+      "variant": "original",
+      "expected": {
+        "source": "hoodi",
+        "destination": "kundalahalli"
+      },
+      "attempts": [
+        {
+          "body_ms": 684.598,
+          "multipart_bytes": 32341,
+          "source": "hoodi",
+          "destination": "kundalahalli",
+          "ocr_ms": 9934
+        }
+      ],
+      "elapsed_ms": 10749,
+      "first_attempt_correct": true,
+      "correct": true,
+      "body_ms": 684.598,
+      "multipart_bytes": 32341
+    },
+    {
+      "ticket": "skewed",
+      "variant": "original",
+      "expected": {
+        "source": "cubbon park",
+        "destination": "vidhana soudha"
+      },
+      "attempts": [
+        {
+          "body_ms": 982.558,
+          "multipart_bytes": 47051,
+          "source": "cubbon park",
+          "destination": "vidhana soudha",
+          "ocr_ms": 10061
+        }
+      ],
+      "elapsed_ms": 11139,
+      "first_attempt_correct": true,
+      "correct": true,
+      "body_ms": 982.558,
+      "multipart_bytes": 47051
+    },
+    {
+      "ticket": "skewed",
+      "variant": "resize_preferred",
+      "expected": {
+        "source": "cubbon park",
+        "destination": "vidhana soudha"
+      },
+      "attempts": [
+        {
+          "body_ms": 494.805,
+          "multipart_bytes": 22846,
+          "source": "cubbon park",
+          "destination": "vidhana soudha",
+          "ocr_ms": 4916
+        }
+      ],
+      "elapsed_ms": 5690,
+      "first_attempt_correct": true,
+      "correct": true,
+      "body_ms": 494.805,
+      "multipart_bytes": 22846
+    },
+    {
+      "ticket": "blurred",
+      "variant": "resize_preferred",
+      "expected": {
+        "source": "kengeri",
+        "destination": "challaghatta"
+      },
+      "attempts": [
+        {
+          "body_ms": 296.306,
+          "multipart_bytes": 14458,
+          "source": "kengeri",
+          "destination": "challaghatta",
+          "ocr_ms": 4130
+        }
+      ],
+      "elapsed_ms": 4675,
+      "first_attempt_correct": true,
+      "correct": true,
+      "body_ms": 296.306,
+      "multipart_bytes": 14458
+    },
+    {
+      "ticket": "blurred",
+      "variant": "original",
+      "expected": {
+        "source": "kengeri",
+        "destination": "challaghatta"
+      },
+      "attempts": [
+        {
+          "body_ms": 682.282,
+          "multipart_bytes": 31864,
+          "source": "kengeri",
+          "destination": "challaghatta",
+          "ocr_ms": 9386
+        }
+      ],
+      "elapsed_ms": 10177,
+      "first_attempt_correct": true,
+      "correct": true,
+      "body_ms": 682.282,
+      "multipart_bytes": 31864
+    },
+    {
+      "ticket": "compressed",
+      "variant": "original",
+      "expected": {
+        "source": "trinity",
+        "destination": "indiranagar"
+      },
+      "attempts": [
+        {
+          "body_ms": 612.638,
+          "multipart_bytes": 28153,
+          "source": "trinity",
+          "destination": "indiranagar",
+          "ocr_ms": 8706
+        }
+      ],
+      "elapsed_ms": 9407,
+      "first_attempt_correct": true,
+      "correct": true,
+      "body_ms": 612.638,
+      "multipart_bytes": 28153
+    },
+    {
+      "ticket": "compressed",
+      "variant": "resize_preferred",
+      "expected": {
+        "source": "trinity",
+        "destination": "indiranagar"
+      },
+      "attempts": [
+        {
+          "body_ms": 299.671,
+          "multipart_bytes": 14540,
+          "source": "trinity",
+          "destination": "indiranagar",
+          "ocr_ms": 4881
+        }
+      ],
+      "elapsed_ms": 5454,
+      "first_attempt_correct": true,
+      "correct": true,
+      "body_ms": 299.671,
+      "multipart_bytes": 14540
+    },
+    {
+      "ticket": "small_and_skewed",
+      "variant": "resize_preferred",
+      "expected": {
+        "source": "trinity",
+        "destination": "cubbon park"
+      },
+      "attempts": [
+        {
+          "body_ms": 271.026,
+          "multipart_bytes": 12469,
+          "source": "trinity",
+          "destination": "cubbon park",
+          "ocr_ms": 4409
+        }
+      ],
+      "elapsed_ms": 4917,
+      "first_attempt_correct": true,
+      "correct": true,
+      "body_ms": 271.026,
+      "multipart_bytes": 12469
+    },
+    {
+      "ticket": "small_and_skewed",
+      "variant": "original",
+      "expected": {
+        "source": "trinity",
+        "destination": "cubbon park"
+      },
+      "attempts": [
+        {
+          "body_ms": 585.816,
+          "multipart_bytes": 27531,
+          "source": null,
+          "destination": null,
+          "ocr_ms": null
+        }
+      ],
+      "elapsed_ms": 11483,
+      "first_attempt_correct": false,
+      "correct": false,
+      "body_ms": 585.816,
+      "multipart_bytes": 27531
+    },
+    {
+      "ticket": "photo_background",
+      "variant": "original",
+      "expected": {
+        "source": "indiranagar",
+        "destination": "trinity"
+      },
+      "attempts": [
+        {
+          "body_ms": 2592.779,
+          "multipart_bytes": 126039,
+          "source": "indiranagar",
+          "destination": "trinity",
+          "ocr_ms": 11014
+        }
+      ],
+      "elapsed_ms": 13706,
+      "first_attempt_correct": true,
+      "correct": true,
+      "body_ms": 2592.779,
+      "multipart_bytes": 126039
+    },
+    {
+      "ticket": "photo_background",
+      "variant": "resize_preferred",
+      "expected": {
+        "source": "indiranagar",
+        "destination": "trinity"
+      },
+      "attempts": [
+        {
+          "body_ms": 1309.306,
+          "multipart_bytes": 63844,
+          "source": "indiranagar",
+          "destination": "trinity",
+          "ocr_ms": 3483
+        }
+      ],
+      "elapsed_ms": 5072,
+      "first_attempt_correct": true,
+      "correct": true,
+      "body_ms": 1309.306,
+      "multipart_bytes": 63844
+    }
+  ]
+}

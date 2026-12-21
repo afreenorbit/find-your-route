@@ -35,4 +35,8 @@ The capture recorded 237 frames across five TCP streams, including the OCR warm-
 
 The handshake screenshot shows SYN, SYN/ACK, ACK, then TLS Client Hello and Server Hello on one stream. The second screenshot shows successive client-to-server records on the paced stream, with several adjacent data frames spaced around 125 ms apart.
 
-[Wireshark handshake display](wireshark-handshake.png) · [Wireshark paced upload display](wireshark-paced-upload.png) · [Request timings](results/packet-upload.json) · [Packet counts and stream mapping](results/packet-frames.json)
+[Request timings](results/packet-upload.json) · [Packet counts and stream mapping](results/packet-frames.json)
+
+[![Wireshark with enlarged packet rows showing the TCP and TLS handshake](wireshark-handshake.png)](wireshark-handshake.png)
+
+[![Wireshark with enlarged columns showing paced client-to-server TLS records](wireshark-paced-upload.png)](wireshark-paced-upload.png)

@@ -6,10 +6,13 @@
 
 **Find-Your-Route** is a civic transit co-pilot for ticket OCR, route guidance, caching, and eco-impact comparison. It uses Google's **Gemma 4** models, Redis-backed caching, and a responsive dashboard.
 
+[![Live planner after resizing and uploading a synthetic metro ticket, with both stations recognized](docs/screenshots/ticket-upload.png)](docs/screenshots/ticket-upload.png)
+
 **What it does**
 
 * Scan a physical ticket image.
 * Extract and normalize station details with OCR preprocessing.
+* Resize large ticket images before upload, with an original-image option and OCR retry.
 * Generate route guidance with **Gemma 4**.
 * Compare carbon impact and travel cost against other transport options.
 * Fall back to local Ollama or directions generated from the station data.
@@ -18,6 +21,8 @@ The [reproducible backend benchmark](benchmarks/README.md) compares the original
 pipeline, the updated pipeline, and the updated pipeline with request
 coalescing disabled. It covers Redis cache behavior, concurrency, provider
 outages, and a separate real-OCR run.
+
+The [browser upload benchmark](benchmarks/README.md#browser-upload-resizing) measured 56% less median time to receive the multipart upload on seven synthetic tickets. [Wireshark packet views](benchmarks/PACKETS.md#results) show the TCP and TLS handshake and paced traffic in a separate capture.
 
 
 ```mermaid

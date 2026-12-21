@@ -19,6 +19,25 @@ The comparison warms one CPU reader, alternates which path runs first, and check
 
 The median fell 52% in the [raw run](results/ocr-preview.json). The original-size pass missed the source station on the small-print, skewed ticket. The preview read both stations. None of these six preview passes needed a retry, so the performance table does not quantify fallback cost. The backend tests cover the retry path.
 
+## Browser upload resizing
+
+The Expo client compresses a large selected image to JPEG and fits its longest edge within 960 pixels. The browser retains the original when the encoded JPEG would be as large or larger. An OCR error on the resized upload triggers one original-image retry. The upload card also offers an explicit original-image switch.
+
+| Chromium upload mode | Median multipart bytes | Median server body receive | Median pick-to-result | Correct station pairs |
+| --- | ---: | ---: | ---: | ---: |
+| Original file | 32,341 | 685 ms | 11.14 s | 6/7 |
+| Resize preferred | 14,540 | 300 ms | 5.07 s | 7/7 |
+
+The [paired browser run](results/client-upload.json) used seven synthetic tickets and a Chromium upload limit of 48 KiB/s. The client sent each original file in full, confirmed by comparing its size to the observed multipart bytes. The timing starts after request headers arrive at the server and ends at the last request body frame. Pick-to-result also includes image preparation, OCR, and displaying results. The server OCR preview optimization was disabled, and real OCR ran on CPU with deterministic guidance. This run does not estimate production traffic or device performance.
+
+For reproduction, install the app and benchmark dependencies described below and use a local Chrome installation plus Playwright. Start `python benchmarks/client_upload_server.py /path/to/fixtures` from the backend root. Set the Expo client's `EXPO_PUBLIC_ROUTE_API_URL` to `http://127.0.0.1:18762` and start the web app on port 18761. Run:
+
+```sh
+node benchmarks/client_upload.cjs /path/to/fixtures benchmarks/results/client-upload.json /path/to/planner.png
+```
+
+`PLAYWRIGHT_MODULE` can point to an external local installation of Playwright. Use `ROUTE_BENCH_RETRY_ONLY=1` to check the original retry after a controlled first-response failure and `ROUTE_BENCH_SCREENSHOT_ONLY=1` to capture a correctly recognized route separately from the timed trials.
+
 This benchmark measures multipart ticket requests over loopback TCP with one Uvicorn worker, a separate async HTTP client, and a real Redis 7.4.12 process. It compares the original route service, the improved service, and the improved service with same-key request coalescing disabled. The controlled run injects 8 ms of OCR work and 120 ms per provider attempt. It exercises the real HTTP route, parsing, deterministic route selection, cache client, and Redis. Stubbed provider calls run locally and cost nothing.
 
 ## Reproduce
