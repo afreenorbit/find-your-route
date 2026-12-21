@@ -1,0 +1,131 @@
+{
+  "frames_on_port": 237,
+  "stream_count_includes_warmup": 5,
+  "client_hellos": 5,
+  "retransmissions": 0,
+  "handshakes": [
+    {
+      "tcp_stream": 0,
+      "syn_to_synack_ms": null,
+      "client_to_server_hello_ms": 3.795623779296875
+    },
+    {
+      "tcp_stream": 1,
+      "syn_to_synack_ms": null,
+      "client_to_server_hello_ms": 2.084493637084961
+    },
+    {
+      "tcp_stream": 2,
+      "syn_to_synack_ms": null,
+      "client_to_server_hello_ms": 2.3088455200195312
+    },
+    {
+      "tcp_stream": 3,
+      "syn_to_synack_ms": null,
+      "client_to_server_hello_ms": 2.925395965576172
+    },
+    {
+      "tcp_stream": 4,
+      "syn_to_synack_ms": null,
+      "client_to_server_hello_ms": 2.588510513305664
+    }
+  ],
+  "requests": [
+    {
+      "id": "full-unpaced-0",
+      "tcp_stream": 1,
+      "client_capture_bytes": 128526,
+      "client_tcp_payload_bytes": 128074,
+      "client_tcp_retransmissions": 0,
+      "fresh_connection": true
+    },
+    {
+      "id": "full-unpaced-1",
+      "tcp_stream": 1,
+      "client_capture_bytes": 126701,
+      "client_tcp_payload_bytes": 126481,
+      "client_tcp_retransmissions": 0,
+      "fresh_connection": false
+    },
+    {
+      "id": "full-unpaced-2",
+      "tcp_stream": 1,
+      "client_capture_bytes": 126613,
+      "client_tcp_payload_bytes": 126481,
+      "client_tcp_retransmissions": 0,
+      "fresh_connection": false
+    },
+    {
+      "id": "full-paced_128_KiB_s-0",
+      "tcp_stream": 2,
+      "client_capture_bytes": 128798,
+      "client_tcp_payload_bytes": 128082,
+      "client_tcp_retransmissions": 0,
+      "fresh_connection": true
+    },
+    {
+      "id": "full-paced_128_KiB_s-1",
+      "tcp_stream": 2,
+      "client_capture_bytes": 126973,
+      "client_tcp_payload_bytes": 126489,
+      "client_tcp_retransmissions": 0,
+      "fresh_connection": false
+    },
+    {
+      "id": "full-paced_128_KiB_s-2",
+      "tcp_stream": 2,
+      "client_capture_bytes": 126885,
+      "client_tcp_payload_bytes": 126489,
+      "client_tcp_retransmissions": 0,
+      "fresh_connection": false
+    },
+    {
+      "id": "resized-unpaced-0",
+      "tcp_stream": 3,
+      "client_capture_bytes": 45197,
+      "client_tcp_payload_bytes": 44745,
+      "client_tcp_retransmissions": 0,
+      "fresh_connection": true
+    },
+    {
+      "id": "resized-unpaced-1",
+      "tcp_stream": 3,
+      "client_capture_bytes": 43328,
+      "client_tcp_payload_bytes": 43152,
+      "client_tcp_retransmissions": 0,
+      "fresh_connection": false
+    },
+    {
+      "id": "resized-unpaced-2",
+      "tcp_stream": 3,
+      "client_capture_bytes": 43328,
+      "client_tcp_payload_bytes": 43152,
+      "client_tcp_retransmissions": 0,
+      "fresh_connection": false
+    },
+    {
+      "id": "resized-paced_128_KiB_s-0",
+      "tcp_stream": 4,
+      "client_capture_bytes": 45293,
+      "client_tcp_payload_bytes": 44753,
+      "client_tcp_retransmissions": 0,
+      "fresh_connection": true
+    },
+    {
+      "id": "resized-paced_128_KiB_s-1",
+      "tcp_stream": 4,
+      "client_capture_bytes": 43424,
+      "client_tcp_payload_bytes": 43160,
+      "client_tcp_retransmissions": 0,
+      "fresh_connection": false
+    },
+    {
+      "id": "resized-paced_128_KiB_s-2",
+      "tcp_stream": 4,
+      "client_capture_bytes": 43424,
+      "client_tcp_payload_bytes": 43160,
+      "client_tcp_retransmissions": 0,
+      "fresh_connection": false
+    }
+  ]
+}

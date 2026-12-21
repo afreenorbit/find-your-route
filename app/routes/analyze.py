@@ -3,16 +3,22 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, File, HTTPException, Response, UploadFile
 
 from app.services.fallback_service import analyze_ticket_image
 
 router = APIRouter()
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
+TIMING_FIELDS = {
+    "ocr": "ocr_time_sec",
+    "route": "retrieval_time_sec",
+    "guidance": "guidance_time_sec",
+    "pipeline": "total_duration_sec",
+}
 
 
 @router.post("/route/image")
-def route_analysis_image(file: UploadFile = File(...)):
+def route_analysis_image(response: Response, file: UploadFile = File(...)):
     # FastAPI runs synchronous endpoints in its thread pool. OCR and synchronous
     # HTTP clients can block that thread while the event loop keeps serving.
     content = file.file.read(MAX_IMAGE_BYTES + 1)
@@ -24,4 +30,11 @@ def route_analysis_image(file: UploadFile = File(...)):
     with TemporaryDirectory(prefix="route-ticket-") as directory:
         path = Path(directory) / "ticket-image"
         path.write_bytes(content)
-        return analyze_ticket_image(str(path))
+        result = analyze_ticket_image(str(path))
+    metrics = result.get("metrics")
+    if metrics:
+        response.headers["Server-Timing"] = ", ".join(
+            f"{name};dur={metrics[field] * 1000:.0f}"
+            for name, field in TIMING_FIELDS.items()
+        )
+    return result

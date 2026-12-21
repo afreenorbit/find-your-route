@@ -59,11 +59,13 @@ class Uncoalesced:
 
 
 @contextmanager
-def serve(app):
+def serve(app, *, port=0, **uvicorn_options):
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
-        listener.bind(("127.0.0.1", 0))
+        listener.bind(("127.0.0.1", port))
         port = listener.getsockname()[1]
-        server = uvicorn.Server(uvicorn.Config(app, log_level="warning", access_log=False))
+        server = uvicorn.Server(uvicorn.Config(
+            app, log_level="warning", access_log=False, **uvicorn_options
+        ))
         thread = Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
         thread.start()
         try:
@@ -72,7 +74,8 @@ def serve(app):
                 if not thread.is_alive() or perf_counter() >= deadline:
                     raise RuntimeError("Benchmark HTTP server failed to start")
                 sleep(0.01)
-            yield f"http://127.0.0.1:{port}"
+            scheme = "https" if uvicorn_options.get("ssl_certfile") else "http"
+            yield f"{scheme}://127.0.0.1:{port}"
         finally:
             server.should_exit = True
             thread.join(timeout=5)

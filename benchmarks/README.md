@@ -1,5 +1,7 @@
 # Route pipeline benchmark
 
+The separate [TCP and TLS ticket upload study](PACKETS.md) includes a Wireshark capture walkthrough and an upload size comparison.
+
 This benchmark measures multipart ticket requests over loopback TCP with one Uvicorn worker, a separate async HTTP client, and a real Redis 7.4.12 process. It compares the original route service, the improved service, and the improved service with same-key request coalescing disabled. The controlled run injects 8 ms of OCR work and 120 ms per provider attempt. It exercises the real HTTP route, parsing, deterministic route selection, cache client, and Redis. Stubbed provider calls run locally and cost nothing.
 
 ## Reproduce
